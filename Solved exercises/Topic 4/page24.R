@@ -102,3 +102,11 @@ probability(
   of=doing_n_times(n = 1,what = "experiment1"),
   geting = exactly_ntimes_exactly_what(n=1, what="Symptom")
 )
+
+# extra, page 26
+probability(
+  on=E,
+  of=doing_n_times(n = 1,what = "experiment1"),
+  geting = exactly_ntimes_exactly_what(n=1, what="Disease"),
+  given_that = exactly_ntimes_exactly_what(what="Symptom",1)
+)
