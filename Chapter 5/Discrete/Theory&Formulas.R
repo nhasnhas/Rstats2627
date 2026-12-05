@@ -1,6 +1,7 @@
 ## THEORY/FORMULAS -- CHAPTER 5 DISCRETE RANDOM VARIABLES
 
-# FORMULA: to represent the function as a graph
+# Probability Function: f(x) = P(X = x)
+# Distribution Function: F(x) = P(X <= x)
 
 #======================================================================================#
 
