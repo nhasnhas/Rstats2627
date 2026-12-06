@@ -1,0 +1,384 @@
+## FORMULARY
+
+#======================================================================================#
+# DEFINITIONS, NOTATIONS & POINT ESTIMATORS 
+#======================================================================================#
+
+# Sample Size: n = length(x)
+# Sample Mean (estimates mu): mean(x)
+# Sample Quasi-Variance (estimates sigma^2): var(x)  <-- R's var(x) already divides by (n - 1)
+# Sample Quasi-Standard Deviation (S): sd(x)         <-- R's sd(x) already uses sqrt(var(x))
+# Sample Proportion (estimates p): p_hat = n_A / n
+t6_sample_proportion <- function(n_A, n) {
+  # n_A: number of sample elements satisfying condition A
+  # n: total sample size
+  return(n_A / n)
+}
+
+#======================================================================================#
+# DISTRIBUTIONS OF THE MOST COMMON STATISTICS
+#======================================================================================#
+
+# -------------------------------------------------------------------------------------#
+# SAMPLE MEAN (X_bar) - INFINITE POPULATION / WITH REPLACEMENT 
+# -------------------------------------------------------------------------------------#
+#   KNOWN VARIANCE (sigma^2):
+#     X_bar ~ N(mu, sigma / sqrt(n))
+#   UNKNOWN VARIANCE (S^2):
+#     SMALL SAMPLES (n < 30):  (X_bar - mu) / (S / sqrt(n)) ~ t_(n - 1)
+#     BIG SAMPLES (n >= 30):   X_bar ~ N(mu, S / sqrt(n))
+
+t6_dist_sample_mean <- function(x_bar, mu, sd_val, n, known_variance = TRUE, lower.tail = TRUE) {
+  # Returns P(X_bar <= x_bar) if lower.tail = TRUE, or P(X_bar > x_bar) if lower.tail = FALSE
+  if (known_variance || n >= 30) {
+    return(pnorm(x_bar, mean = mu, sd = sd_val / sqrt(n), lower.tail = lower.tail))
+  } else {
+    t_stat <- (x_bar - mu) / (sd_val / sqrt(n))
+    return(pt(t_stat, df = n - 1, lower.tail = lower.tail))
+  }
+}
+
+# -------------------------------------------------------------------------------------#
+# SAMPLE MEAN (X_bar) - FINITE POPULATION (N) WITHOUT REPLACEMENT
+# -------------------------------------------------------------------------------------#
+#   KNOWN VARIANCE:              X_bar ~ N(mu, (sigma / sqrt(n)) * sqrt((N - n) / (N - 1)))
+#   UNKNOWN VARIANCE & BIG (n>=30): X_bar ~ N(mu, (S / sqrt(n)) * sqrt((N - n) / (N - 1)))
+
+t6_dist_sample_mean_finite <- function(x_bar, mu, sd_val, n, N, lower.tail = TRUE) {
+  sd_finite <- (sd_val / sqrt(n)) * sqrt((N - n) / (N - 1))
+  return(pnorm(x_bar, mean = mu, sd = sd_finite, lower.tail = lower.tail))
+}
+
+# -------------------------------------------------------------------------------------#
+# SAMPLE QUASI-VARIANCE (S^2) 
+# -------------------------------------------------------------------------------------#
+#   ((n - 1) * S^2) / sigma^2 ~ Chi^2_(n - 1)
+
+t6_dist_sample_quasivariance <- function(s2_val, sigma2, n, lower.tail = TRUE) {
+  # Returns P(S^2 <= s2_val) if lower.tail = TRUE, or P(S^2 > s2_val) if lower.tail = FALSE
+  chi_stat <- ((n - 1) * s2_val) / sigma2
+  return(pchisq(chi_stat, df = n - 1, lower.tail = lower.tail))
+}
+
+# -------------------------------------------------------------------------------------#
+# SAMPLE PROPORTION (p_hat) - BIG SAMPLES (n > 30) (Page 14)
+# -------------------------------------------------------------------------------------#
+#   p_hat ~ N(p, sqrt((p * (1 - p)) / n))
+
+t6_dist_sample_proportion <- function(p_val, p, n, lower.tail = TRUE) {
+  sd_prop <- sqrt((p * (1 - p)) / n)
+  return(pnorm(p_val, mean = p, sd = sd_prop, lower.tail = lower.tail))
+}
+
+
+#======================================================================================#
+# CONFIDENCE INTERVALS
+#======================================================================================#
+# Confidence Level = 1 - alpha   |   Significance Level = alpha
+
+# -------------------------------------------------------------------------------------#
+# CONFIDENCE INTERVAL FOR THE MEAN OF A NORMAL DISTRIBUTION N(mu, sigma)
+# -------------------------------------------------------------------------------------#
+#   KNOWN VARIANCE:
+#     I = [ x_bar +- z_(alpha/2) * (sigma / sqrt(n)) ]
+#   UNKNOWN VARIANCE:
+#     BIG SAMPLES (n > 30):
+#       I = [ x_bar +- z_(alpha/2) * (s / sqrt(n)) ]
+#     SMALL SAMPLES (n <= 30):
+#       I = [ x_bar +- t_(alpha/2, n-1) * (s / sqrt(n)) ]
+
+t6_intervals_for_mean_normal_distribution <- function(x_bar, sd_val, n, alpha, known_variance = FALSE) {
+  if (known_variance || n > 30) {
+    err <- qnorm(1 - alpha / 2) * (sd_val / sqrt(n))
+  } else {
+    err <- qt(1 - alpha / 2, df = n - 1) * (sd_val / sqrt(n))
+  }
+  return(c(x_bar - err, x_bar + err))
+}
+
+# -------------------------------------------------------------------------------------#
+# CONFIDENCE INTERVAL FOR THE VARIANCE (sigma^2) OF A NORMAL DISTRIBUTION 
+# -------------------------------------------------------------------------------------#
+#   I = [ ((n - 1) * s^2) / chi^2_(alpha/2, n-1) , ((n - 1) * s^2) / chi^2_(1 - alpha/2, n-1) ]
+
+t6_intervals_for_variance_normal_distribution <- function(s2, n, alpha) {
+  num <- (n - 1) * s2
+  li <- num / qchisq(1 - alpha / 2, df = n - 1)
+  ls <- num / qchisq(alpha / 2, df = n - 1)
+  return(c(li, ls))
+}
+
+# -------------------------------------------------------------------------------------#
+# CONFIDENCE INTERVAL FOR THE PARAMETER p (PROPORTION) OF B(n, p) 
+# -------------------------------------------------------------------------------------#
+#   I = [ p_hat +- z_(alpha/2) * sqrt((p_hat * (1 - p_hat)) / n) ]
+
+t6_intervals_for_proportion <- function(p_hat, n, alpha) {
+  err <- qnorm(1 - alpha / 2) * sqrt((p_hat * (1 - p_hat)) / n)
+  return(c(p_hat - err, p_hat + err))
+}
+
+# -------------------------------------------------------------------------------------#
+# CONFIDENCE INTERVAL FOR THE DIFFERENCE OF MEANS (mu1 - mu2) 
+# -------------------------------------------------------------------------------------#
+#   KNOWN VARIANCES:
+#     I = [ (x1 - x2) +- z_(alpha/2) * sqrt(sigma1^2 / n1 + sigma2^2 / n2) ]
+#   UNKNOWN VARIANCES:
+#     BIG SAMPLES (n1 + n2 > 30 and n1 ~ n2):
+#       I = [ (x1 - x2) +- z_(alpha/2) * sqrt(s1^2 / n1 + s2^2 / n2) ]
+#     SMALL SAMPLES (n1 + n2 <= 30 and n1 ~ n2):
+#       EQUAL VARIANCES (sigma1^2 = sigma2^2):
+#         sp^2 = ((n1 - 1)*s1^2 + (n2 - 1)*s2^2) / (n1 + n2 - 2)
+#         I = [ (x1 - x2) +- t_(alpha/2, n1+n2-2) * sp * sqrt(1/n1 + 1/n2) ]
+#       DIFFERENT VARIANCES (sigma1^2 != sigma2^2) [Welch]:
+#         f = ((s1^2/n1 + s2^2/n2)^2) / ( ((s1^2/n1)^2 / (n1 + 1)) + ((s2^2/n2)^2 / (n2 + 1)) ) - 2
+#         I = [ (x1 - x2) +- t_(alpha/2, f) * sqrt(s1^2 / n1 + s2^2 / n2) ]
+
+t6_intervals_for_diff_means <- function(x1, x2, sd1, sd2, n1, n2, alpha,
+                                        known_variances = FALSE, equal_variances = FALSE) {
+  diff <- x1 - x2
+  if (known_variances || (n1 + n2 > 30)) {
+    err <- qnorm(1 - alpha / 2) * sqrt((sd1^2 / n1) + (sd2^2 / n2))
+  } else if (equal_variances) {
+    sp2 <- ((n1 - 1) * sd1^2 + (n2 - 1) * sd2^2) / (n1 + n2 - 2)
+    err <- qt(1 - alpha / 2, df = n1 + n2 - 2) * sqrt(sp2) * sqrt((1 / n1) + (1 / n2))
+  } else {
+    f <- ((sd1^2 / n1 + sd2^2 / n2)^2) /
+      (((sd1^2 / n1)^2 / (n1 + 1)) + ((sd2^2 / n2)^2 / (n2 + 1))) - 2
+    err <- qt(1 - alpha / 2, df = f) * sqrt((sd1^2 / n1) + (sd2^2 / n2))
+  }
+  return(c(diff - err, diff + err))
+}
+
+# -------------------------------------------------------------------------------------#
+# CONFIDENCE INTERVAL FOR THE RATIO OF VARIANCES (sigma1^2 / sigma2^2) 
+# -------------------------------------------------------------------------------------#
+#   I = [ (s1^2 / s2^2) / F_(alpha/2; n1-1, n2-1) , (s1^2 / s2^2) / F_(1 - alpha/2; n1-1, n2-1) ]
+
+t6_intervals_for_ratio_variances <- function(s1_sq, s2_sq, n1, n2, alpha) {
+  ratio <- s1_sq / s2_sq
+  li <- ratio / qf(1 - alpha / 2, df1 = n1 - 1, df2 = n2 - 1)
+  ls <- ratio / qf(alpha / 2, df1 = n1 - 1, df2 = n2 - 1)
+  return(c(li, ls))
+}
+
+# -------------------------------------------------------------------------------------#
+# CONFIDENCE INTERVAL FOR THE DIFFERENCE OF PROPORTIONS (p1 - p2) 
+# -------------------------------------------------------------------------------------#
+#   BIG SAMPLES (n1 + n2 > 30 and n1 ~ n2):
+#   I = [ (p1_hat - p2_hat) +- z_(alpha/2) * sqrt(p1_hat*(1-p1_hat)/n1 + p2_hat*(1-p2_hat)/n2) ]
+
+t6_intervals_for_diff_proportions <- function(p1_hat, p2_hat, n1, n2, alpha) {
+  err <- qnorm(1 - alpha / 2) * sqrt((p1_hat * (1 - p1_hat)) / n1 + (p2_hat * (1 - p2_hat)) / n2)
+  return(c((p1_hat - p2_hat) - err, (p1_hat - p2_hat) + err))
+}
+
+
+#======================================================================================#
+#HYPOTHESIS TESTING - BY HAND vs. BUILT-IN R TESTS
+#======================================================================================#
+# Decision Rules:
+# - By p-value: If p_value <= alpha -> REJECT H0 | If p_value > alpha -> ACCEPT H0
+# - By Critical Region: Check if test statistic falls in the rejection region for Ha:
+#     "two.sided" (Ha: !=) | "less" (Ha: <) | "greater" (Ha: >)
+
+# -------------------------------------------------------------------------------------#
+# TEST FOR THE MEAN (mu) OF A NORMAL DISTRIBUTION N(mu, sigma) 
+# -------------------------------------------------------------------------------------#
+#   KNOWN VARIANCE:          Z = (x_bar - mu0) / (sigma / sqrt(n))
+#   UNKNOWN VARIANCE:
+#     BIG SAMPLES (n > 30):  Z = (x_bar - mu0) / (s / sqrt(n))
+#     SMALL SAMPLES (n <= 30): T = (x_bar - mu0) / (s / sqrt(n))  ~ t_(n-1)
+#
+#   Built-in R function (when given raw vector x and unknown variance):
+#     t.test(x, mu = mu0, alternative = "two.sided", conf.level = 1 - alpha)
+
+t6_test_mean <- function(x_bar, mu0, sd_val, n, alpha = 0.05,
+                         alternative = "two.sided", known_variance = FALSE) {
+  stat <- (x_bar - mu0) / (sd_val / sqrt(n))
+  if (known_variance || n > 30) {
+    p_val <- switch(alternative,
+                    "two.sided" = 2 * (1 - pnorm(abs(stat))),
+                    "less"      = pnorm(stat),
+                    "greater"   = 1 - pnorm(stat))
+    crit <- switch(alternative,
+                   "two.sided" = c(-qnorm(1 - alpha / 2), qnorm(1 - alpha / 2)),
+                   "less"      = -qnorm(1 - alpha),
+                   "greater"   = qnorm(1 - alpha))
+  } else {
+    p_val <- switch(alternative,
+                    "two.sided" = 2 * (1 - pt(abs(stat), df = n - 1)),
+                    "less"      = pt(stat, df = n - 1),
+                    "greater"   = 1 - pt(stat, df = n - 1))
+    crit <- switch(alternative,
+                   "two.sided" = c(-qt(1 - alpha / 2, df = n - 1), qt(1 - alpha / 2, df = n - 1)),
+                   "less"      = -qt(1 - alpha, df = n - 1),
+                   "greater"   = qt(1 - alpha, df = n - 1))
+  }
+  return(list(stat = stat, critical_values = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# TEST FOR THE VARIANCE (sigma^2) OF A NORMAL DISTRIBUTION
+# -------------------------------------------------------------------------------------#
+#   Chi2 = ((n - 1) * s^2) / sigma0^2  ~ Chi^2_(n-1)
+
+t6_test_variance <- function(s2, sigma0_sq, n, alpha = 0.05, alternative = "two.sided") {
+  stat <- ((n - 1) * s2) / sigma0_sq
+  p_val <- switch(alternative,
+                  "two.sided" = 2 * min(pchisq(stat, df = n - 1), 1 - pchisq(stat, df = n - 1)),
+                  "less"      = pchisq(stat, df = n - 1),
+                  "greater"   = 1 - pchisq(stat, df = n - 1))
+  crit <- switch(alternative,
+                 "two.sided" = c(qchisq(alpha / 2, df = n - 1), qchisq(1 - alpha / 2, df = n - 1)),
+                 "less"      = qchisq(alpha, df = n - 1),
+                 "greater"   = qchisq(1 - alpha, df = n - 1))
+  return(list(stat = stat, critical_values = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# TEST FOR THE PARAMETER p (PROPORTION) OF B(n, p)
+# -------------------------------------------------------------------------------------#
+#   Z = (p_hat - p0) / sqrt((p_hat * (1 - p_hat)) / n)
+#
+#   Built-in R function (exact Binomial test for small samples like coin flips):
+#     binom.test(x_successes, n, p = p0, alternative = "greater", conf.level = 1 - alpha)
+
+t6_test_proportion <- function(p_hat, p0, n, alpha = 0.05, alternative = "two.sided") {
+  stat <- (p_hat - p0) / sqrt((p_hat * (1 - p_hat)) / n)
+  p_val <- switch(alternative,
+                  "two.sided" = 2 * (1 - pnorm(abs(stat))),
+                  "less"      = pnorm(stat),
+                  "greater"   = 1 - pnorm(stat))
+  crit <- switch(alternative,
+                 "two.sided" = c(-qnorm(1 - alpha / 2), qnorm(1 - alpha / 2)),
+                 "less"      = -qnorm(1 - alpha),
+                 "greater"   = qnorm(1 - alpha))
+  return(list(stat = stat, critical_values = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# TEST FOR THE EQUALITY OF MEANS (mu1 = mu2) 
+# -------------------------------------------------------------------------------------#
+#   KNOWN VARIANCES:         Z = (x1 - x2) / sqrt(sigma1^2/n1 + sigma2^2/n2)
+#   UNKNOWN VARIANCES:
+#     BIG (n1 + n2 > 30):    Z = (x1 - x2) / sqrt(s1^2/n1 + s2^2/n2)
+#     SMALL (n1 + n2 <= 30):
+#       EQUAL VARIANCES:     T = (x1 - x2) / (sp * sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2
+#       DIFFERENT VARIANCES: T = (x1 - x2) / sqrt(s1^2/n1 + s2^2/n2), df = f (Welch)
+#
+#   Built-in R function (when given raw vectors x1, x2):
+#     t.test(x1, x2, var.equal = TRUE, alternative = "less", conf.level = 1 - alpha)
+#     t.test(before, after, paired = TRUE, alternative = "two.sided") # For paired samples
+
+t6_test_diff_means <- function(x1, x2, sd1, sd2, n1, n2, alpha = 0.05,
+                               alternative = "two.sided", known_variances = FALSE, equal_variances = FALSE) {
+  if (known_variances || (n1 + n2 > 30)) {
+    stat <- (x1 - x2) / sqrt((sd1^2 / n1) + (sd2^2 / n2))
+    p_val <- switch(alternative,
+                    "two.sided" = 2 * (1 - pnorm(abs(stat))),
+                    "less"      = pnorm(stat),
+                    "greater"   = 1 - pnorm(stat))
+    crit <- switch(alternative,
+                   "two.sided" = c(-qnorm(1 - alpha / 2), qnorm(1 - alpha / 2)),
+                   "less"      = -qnorm(1 - alpha),
+                   "greater"   = qnorm(1 - alpha))
+  } else if (equal_variances) {
+    sp2 <- ((n1 - 1) * sd1^2 + (n2 - 1) * sd2^2) / (n1 + n2 - 2)
+    df <- n1 + n2 - 2
+    stat <- (x1 - x2) / (sqrt(sp2) * sqrt((1 / n1) + (1 / n2)))
+    p_val <- switch(alternative,
+                    "two.sided" = 2 * (1 - pt(abs(stat), df = df)),
+                    "less"      = pt(stat, df = df),
+                    "greater"   = 1 - pt(stat, df = df))
+    crit <- switch(alternative,
+                   "two.sided" = c(-qt(1 - alpha / 2, df = df), qt(1 - alpha / 2, df = df)),
+                   "less"      = -qt(1 - alpha, df = df),
+                   "greater"   = qt(1 - alpha, df = df))
+  } else {
+    f <- ((sd1^2 / n1 + sd2^2 / n2)^2) /
+      (((sd1^2 / n1)^2 / (n1 + 1)) + ((sd2^2 / n2)^2 / (n2 + 1))) - 2
+    stat <- (x1 - x2) / sqrt((sd1^2 / n1) + (sd2^2 / n2))
+    p_val <- switch(alternative,
+                    "two.sided" = 2 * (1 - pt(abs(stat), df = f)),
+                    "less"      = pt(stat, df = f),
+                    "greater"   = 1 - pt(stat, df = f))
+    crit <- switch(alternative,
+                   "two.sided" = c(-qt(1 - alpha / 2, df = f), qt(1 - alpha / 2, df = f)),
+                   "less"      = -qt(1 - alpha, df = f),
+                   "greater"   = qt(1 - alpha, df = f))
+  }
+  return(list(stat = stat, critical_values = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# TEST FOR THE EQUALITY OF VARIANCES (sigma1^2 = sigma2^2) 
+# -------------------------------------------------------------------------------------#
+#   F = s1^2 / s2^2  ~ F_(n1-1, n2-1)
+#
+#   Built-in R function (when given raw vectors x1, x2):
+#     var.test(x1, x2, alternative = "two.sided", conf.level = 1 - alpha)
+
+t6_test_ratio_variances <- function(s1_sq, s2_sq, n1, n2, alpha = 0.05, alternative = "two.sided") {
+  stat <- s1_sq / s2_sq
+  df1 <- n1 - 1; df2 <- n2 - 1
+  p_val <- switch(alternative,
+                  "two.sided" = 2 * min(pf(stat, df1, df2), 1 - pf(stat, df1, df2)),
+                  "less"      = pf(stat, df1, df2),
+                  "greater"   = 1 - pf(stat, df1, df2))
+  crit <- switch(alternative,
+                 "two.sided" = c(qf(alpha / 2, df1, df2), qf(1 - alpha / 2, df1, df2)),
+                 "less"      = qf(alpha, df1, df2),
+                 "greater"   = qf(1 - alpha, df1, df2))
+  return(list(stat = stat, critical_values = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# TEST FOR THE EQUALITY OF PROPORTIONS (p1 = p2) 
+# -------------------------------------------------------------------------------------#
+#   E = (p1_hat - p2_hat) / sqrt(p1_hat*(1 - p1_hat)/n1 + p2_hat*(1 - p2_hat)/n2)
+
+t6_test_diff_proportions <- function(p1_hat, p2_hat, n1, n2, alpha = 0.05, alternative = "two.sided") {
+  stat <- (p1_hat - p2_hat) / sqrt((p1_hat * (1 - p1_hat)) / n1 + (p2_hat * (1 - p2_hat)) / n2)
+  p_val <- switch(alternative,
+                  "two.sided" = 2 * (1 - pnorm(abs(stat))),
+                  "less"      = pnorm(stat),
+                  "greater"   = 1 - pnorm(stat))
+  crit <- switch(alternative,
+                 "two.sided" = c(-qnorm(1 - alpha / 2), qnorm(1 - alpha / 2)),
+                 "less"      = -qnorm(1 - alpha),
+                 "greater"   = qnorm(1 - alpha))
+  return(list(stat = stat, critical_values = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# NON-PARAMETRIC CHI-SQUARE TESTS 
+# -------------------------------------------------------------------------------------#
+# 1. GOODNESS OF FIT (Pages 67-70):
+#    - Combine adjacent classes if expected frequency e_i = n * p_i < 5.
+#    - df = k - m - 1  (k = final classes, m = parameters estimated from sample: 0, 1 for Poisson, 2 for Normal)
+t6_test_goodness_of_fit <- function(obs, probs, m_estimated = 0, alpha = 0.05) {
+  n <- sum(obs)
+  exp_freq <- n * probs
+  stat <- sum((obs - exp_freq)^2 / exp_freq)
+  df <- length(obs) - m_estimated - 1
+  crit <- qchisq(1 - alpha, df = df)
+  p_val <- 1 - pchisq(stat, df = df)
+  return(list(expected = exp_freq, stat = stat, critical_value = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# 2. CONTINGENCY TABLE / INDEPENDENCE TEST (Pages 71-76):
+#    - Built-in R function (does everything automatically):
+#      res <- chisq.test(matrix_table)
+#      res$expected   # Verify all e_ij >= 5
+#      res$statistic  # Chi2 statistic
+#      res$p.value    # p-value
+# dont know what the last line is about
+#```[cite: 35, 36, 37, 38, 39, 40, 41, 44, 45, 50, 51, 52, 53, 59, 60, 74, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 98, 99, 102, 104]
