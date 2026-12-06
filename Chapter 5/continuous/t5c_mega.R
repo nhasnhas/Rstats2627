@@ -1,7 +1,7 @@
 ##### terms #####
-### Distribution function
+### Distribution function F(x)
 #
-### Density function
+### Density function f(x)
 # Cannot have negatives values in its domain (doesn't exist x such that f(x)<0)
 # 
 ### How to integrate a case-when function by hand
@@ -19,13 +19,13 @@ t5c_distribution_function_from_density_function <- function(fx){
   # function for obtaining 
   # F(x_i) = 
   # P(X ≤ x_i) =
-  # integral from -infinite to x_i of fx dx
+  # integral from -infinite to x_i of f(x) dx
   # 
   ############# input ##################
-  # a case_when density function fx
+  # a case_when density function fx (f(x))
   #
   ############# output (case_when function) #################
-  # a case_when distribution function F(x)
+  # a case_when distribution function Fx (F(x))
   # 
   ############# usage ##################
   #
@@ -60,11 +60,11 @@ t5c_distribution_function_from_density_function <- function(fx){
 t5c_density_function_mean <- function(fx){
   ############# description ############ 
   # function for obtaining the mean of a density function
-  # mu = mean = expected value = E(X)
-  # integral from -Inf to Inf of x * fx dx
+  # mean (mu) = expected value E(X) =
+  # integral from -Inf to Inf of x * f(x) dx
   #
   ############# input ##################
-  # a case_when function fx
+  # a case_when function fx (f(x))
   #
   ############# output (number) #################
   # its mean
@@ -80,8 +80,10 @@ t5c_density_function_mean <- function(fx){
   #   )
   # }
   #
-  # t5c_density_function_mean(fx) #1.333333
+  # t5c_density_function_mean(fx) # 1.333333
   #
+  
+  # todo: include normal/uniform distribution formulas?
   
   func <- function(x_tmp){
     x_tmp * fx(x_tmp)
@@ -95,11 +97,11 @@ t5c_density_function_mean <- function(fx){
 t5c_density_function_expected_value <- function(fx){
   ############# description ############ 
   # function for obtaining the mean of a density function
-  # mu = mean = expected value = E(x) =
+  # mean (mu) = expected value E(x) =
   # integral from -Inf to Inf of x * fx dx
   #
   ############# input ##################
-  # a case_when function fx
+  # a case_when function fx (f(x))
   #
   ############# output (number) #################
   # its expected value E(x)
@@ -115,8 +117,10 @@ t5c_density_function_expected_value <- function(fx){
   #   )
   # }
   #
-  # t5c_density_function_expected_value(fx) #1.333333
+  # t5c_density_function_expected_value(fx) # 1.333333
   #
+  
+  # todo: include normal/uniform distribution formulas?
   
   t5c_density_function_mean(fx)
 }
@@ -127,10 +131,10 @@ t5c_density_function_variance <- function(fx){
   ############# description ############ 
   # function for obtaining the variance of a density function
   # sigma^2 = Var(x) =
-  # integral from -Inf to Inf of x^2 * fx dx - mu^2
+  # integral from -Inf to Inf of x^2 * f(x) dx - mu^2
   #
   ############# input ##################
-  # a case_when function fx
+  # a case_when function fx (f(x))
   #
   ############# output (number) #################
   # its variance Var(x)
@@ -146,9 +150,10 @@ t5c_density_function_variance <- function(fx){
   #   )
   # }
   #
-  # t5c_density_function_variance(fx) #0.2222222
+  # t5c_density_function_variance(fx) # 0.2222222
   #
   
+  # todo: include normal/uniform distribution formulas?
   
   func <- function(x_tmp){
     x_tmp^2 * fx(x_tmp)
@@ -164,7 +169,7 @@ t5c_density_function_standard_deviation <- function(fx){
   # sigma = +sqrt(sigma^2)
   #
   ############# input ##################
-  # a case_when function fx
+  # a case_when function fx (f(x))
   #
   ############# output (number) #################
   # its standard deviation
@@ -188,3 +193,301 @@ t5c_density_function_standard_deviation <- function(fx){
     t5c_density_function_variance(fx)
   ))
 }
+
+##### +++++ P(a⪋x⪋b)=c +++++ ###################################################
+t5c_complete_Fx_P_a_x_b_eq_c <- function(Fx, a, op1, op2, b, c){
+  ############# description ############ 
+  # function for given Fx, op1, op2 and two of a, b or c, and get the full expression P(a⪋x⪋b)=c
+  # ⪋ will match whatever you input, I use the ⪋ symbol to express all posibilities
+  #
+  ############# input ##################
+  # a case_when distribution function Fx (F(x))
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# related functions ############
+  # t5c_complete_fx_P_a_x_b_eq_c applies integral from a to b of density function fx
+  #
+  
+  # todo: include normal/uniform distribution formulas?
+  
+}
+
+t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a, op1, op2, b, c){
+  ############# description ############ 
+  # function for given fx, op1, op2 and two of a, b or c, and get the full expression P(a⪋x⪋b)=c
+  # ⪋ will match whatever you input, I use the ⪋ symbol to express all posibilities
+  #
+  ############# input ##################
+  # a case_when distribution function Fx (F(x))
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# related functions ############
+  # t5c_complete_Fx_P_a_x_b_eq_c applies F(b) - F(a), using the distribution function Fx
+  #
+  
+  # todo: include normal/uniform distribution formulas?
+}
+
+##### +++++ todo +++++ ##############################################################
+t5c_verify_density_function <- function(fx){
+  ############# description ############ 
+  # function that checks if a density function is valid, that means:
+  # - Cannot have negatives values in its domain (doesn't exist x such that f(x)<0)
+  # - Area under the curve = 1 (integral from -Inf to Inf of f(x) dx = 1)
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+##### +++++++++++ ##############################################################
+t5c_represent_case_when_function <- function(fx){
+  ############# description ############ 
+  # function for generating the plot of a case when function fx,
+  # you can input a density or distribution function,
+  # or any other function, as long it is a case when function
+  #
+  # plot, aka graph, drawing, diagram, representation, ...
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+##### +++++++++++ ##############################################################
+t5c_density_function_mode <- function(fx){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo: include normal distribution formulas?
+  
+}
+
+##### +++++++++++ ##############################################################
+t5c_distribution_function_median <- function(Fx){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo: include normal distribution formula?
+}
+
+##### +++++++++++ ##############################################################
+t5c_distribution_function_IQR <- function(Fx){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+##### +++++++++++ ##############################################################
+t5c_get_uniform_distribution_density_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+##### +++++++++++ ##############################################################
+t5c_get_normal_distribution_density_function <- function(mu, sigma){
+  ############# description ############ 
+  # todo
+  #
+  # properties:
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+##### +++++++++++ ##############################################################
+t5c_get_STANDARD_normal_distribution_density_function <- function(){
+  ############# description ############ 
+  # standard normal distribution = N(0,1)
+  # this is a macro for t5c_get_normal_distribution_density_function(0,1)
+  #
+  # properties:
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  t5c_get_normal_distribution_density_function(0,1)
+}
+
+##### +++++++++++ ##############################################################
+
+#### todo: decide what to do with standarization, page 27 ####
+
+##### +++++++++++ ##############################################################
+t5c_aproximate_binomial_distribution_to_normal_distribution <- function(){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+ 
+  
+  #todo: REMEMBER THE CONTINUITY CORRECTION PAGE 31!! 
+}
+
+##### +++++++++++ ##############################################################
+t5c_aproximate_binomial_distribution_to_normal_distribution <- function(){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  
+  #todo: REMEMBER THE CONTINUITY CORRECTION PAGE 31!! 
+}
+
+##### +++++++++++ ##############################################################
+t5c_ <- function(){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+# todo: add chi square Distribution
+# todo: add student's T-Distribution
+# todo: add Fisher-Snedecor F-Distribution
