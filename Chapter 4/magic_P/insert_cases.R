@@ -1,4 +1,3 @@
-
 insert_cases <- function(initial_E = list(), event_level = 1) {
   E <- initial_E
   if (length(initial_E) == 1 && is.na(initial_E)) E <- list()
@@ -113,7 +112,6 @@ insert_cases <- function(initial_E = list(), event_level = 1) {
 }
 
 find_case_stats <- function(universe, target_name, is_target_global=FALSE) {
-  target <- tail(target_name, 1) 
   
   total_prob <- 0
   n_target <- 0
@@ -122,6 +120,21 @@ find_case_stats <- function(universe, target_name, is_target_global=FALSE) {
   
   #  Lista para guardar los caminos que llevan al éxito (success) y sus multiplicaciones
   prob_paths <- list()
+  
+  # Lógica de emparejamiento con comodines
+  match_path <- function(pattern, path_nodes) {
+    if (length(pattern) == 1) return(tail(path_nodes, 1) == pattern)
+    if (length(pattern) > length(path_nodes)) return(FALSE)
+    
+    # Alineamos el patrón a evaluar con el final del camino actual
+    start_idx <- length(path_nodes) - length(pattern) + 1
+    path_subset <- path_nodes[start_idx:length(path_nodes)]
+    
+    for (i in seq_along(pattern)) {
+      if (pattern[i] != "*" && pattern[i] != path_subset[i]) return(FALSE)
+    }
+    return(TRUE)
+  }
   
   search_tree <- function(node, current_prob = 1, path_str = "", math_str = "") {
     if ("cases" %in% names(node)) {
@@ -146,7 +159,10 @@ find_case_stats <- function(universe, target_name, is_target_global=FALSE) {
       new_path <- if(path_str == "") node_name else paste0(path_str, " -> ", node_name)
       new_math <- if(math_str == "") as.character(node_p) else paste0(math_str, " * ", node_p)
       
-      if (!is.null(node[["name"]]) && node[["name"]] == target) {
+      current_nodes <- trimws(unlist(strsplit(new_path, "->")))
+
+      # Evaluamos el vector completo de comodines
+      if (match_path(target_name, current_nodes)) {
         total_prob <<- total_prob + case_prob
         if (!is.null(node[["n"]])) n_target <<- n_target + node[["n"]] 
         
@@ -173,7 +189,7 @@ find_case_stats <- function(universe, target_name, is_target_global=FALSE) {
     p = total_prob,
     n_target = n_target,
     n_total = n_total_universe,
-    target_name = target,
+    target_name = tail(target_name, 1), # Solo para los prints bonitos
     prob_paths = prob_paths
   )
 }

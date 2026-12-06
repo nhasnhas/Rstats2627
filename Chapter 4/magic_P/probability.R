@@ -1,22 +1,40 @@
 
 probability <- function(on, of, geting, given_that = NA) {
-  
   # ============================================================================
   # 1. RESOLUCIÓN BAYESIANA (Probabilidad Condicional)
   # ============================================================================
+
+  # Función de "ventana deslizante" para encontrar comodines en medio de un camino
+  contains_path <- function(pattern, path_nodes) {
+    if (length(pattern) > length(path_nodes)) return(FALSE)
+    window_size <- length(pattern)
+    
+    for (start_idx in 1:(length(path_nodes) - window_size + 1)) {
+      match_found <- TRUE
+      for (i in 1:window_size) {
+        if (pattern[i] != "*" && pattern[i] != path_nodes[start_idx + i - 1]) {
+          match_found <- FALSE
+          break
+        }
+      }
+      if (match_found) return(TRUE)
+    }
+    return(FALSE)
+  }
+  
   if (!identical(given_that, NA)) {
-    target_A <- tail(geting$what, 1)   # Lo que queremos saber
-    target_B <- tail(given_that$what, 1) # La evidencia que tenemos
+    target_A_label <- tail(geting$what, 1)   # Lo que queremos saber
+    target_B_label <- tail(given_that$what, 1) # La evidencia que tenemos
     
     # Buscamos todas las rutas que llevan a la evidencia "B"
-    stats_B <- find_case_stats(on, target_B)
+    stats_B <- find_case_stats(on, given_that$what)
     
     cat("\n======================================================\n")
     cat("** Setup (Bayesian Conditional Probability) **\n\n")
-    cat(sprintf("Goal: P('%s' | '%s')\n\n", target_A, target_B))
+    cat(sprintf("Goal: P('%s' | '%s')\n\n", target_A_label, target_B_label))
     
     # 1. Calcular P(B) -> Probabilidad Total de la evidencia
-    cat(sprintf("1. Evidence P('%s') [Total Probability]:\n", target_B))
+    cat(sprintf("1. Evidence P('%s') [Total Probability]:\n", target_B_label))
     sum_B <- 0
     for (i in seq_along(stats_B$prob_paths)) {
       pp <- stats_B$prob_paths[[i]]
@@ -24,10 +42,10 @@ probability <- function(on, of, geting, given_that = NA) {
       cat(sprintf("          = %s = %g\n", pp$math, pp$val))
       sum_B <- sum_B + pp$val
     }
-    cat(sprintf("\n  Total P('%s') = %g\n\n", target_B, sum_B))
+    cat(sprintf("\n  Total P('%s') = %g\n\n", target_B_label, sum_B))
     
     # 2. Calcular P(A ∩ B) -> Caminos que pasan por A para llegar a B
-    cat(sprintf("2. Intersection P('%s' ∩ '%s'):\n", target_A, target_B))
+    cat(sprintf("2. Intersection P('%s' ∩ '%s'):\n", target_A_label, target_B_label))
     sum_intersection <- 0
     for (i in seq_along(stats_B$prob_paths)) {
       pp <- stats_B$prob_paths[[i]]
@@ -36,27 +54,25 @@ probability <- function(on, of, geting, given_that = NA) {
       # falsos (ej. que "Flu" coincida dentro de "No FLu")
       nodes <- trimws(unlist(strsplit(pp$path, "->")))
       
-      if (target_A %in% nodes) {
+      # Usamos nuestra nueva función de intersección con comodines
+      if (contains_path(geting$what, nodes)) {
         cat(sprintf("  Match: %s\n", pp$path))
         cat(sprintf("         = %g\n", pp$val))
         sum_intersection <- sum_intersection + pp$val
       }
     }
-    cat(sprintf("\n  P('%s' ∩ '%s') = %g\n\n", target_A, target_B, sum_intersection))
+    
+    cat(sprintf("\n  P('%s' ∩ '%s') = %g\n\n", target_A_label, target_B_label, sum_intersection))
     
     # 3. Aplicar Teorema de Bayes
     cat("** P (Bayes Theorem) **\n")
-    cat(sprintf("P('%s' | '%s') = P('%s' ∩ '%s') / P('%s')\n", target_A, target_B, target_A, target_B, target_B))
+    cat(sprintf("P('%s' | '%s') = P('%s' ∩ '%s') / P('%s')\n", target_A_label, target_B_label, target_A_label, target_B_label, target_B_label))
     cat(sprintf("                 = %g / %g\n", sum_intersection, sum_B))
     cat(sprintf("                 = %.5f\n\n", sum_intersection / sum_B))
     
     return(invisible(sum_intersection / sum_B))
   }
   
-  
-  # ============================================================================
-  # VARIABLES BASE PARA BINOMIAL/HIPERGEOMÉTRICA
-  # ============================================================================
   action_n <- of$n
   event_name <- of$what
   
