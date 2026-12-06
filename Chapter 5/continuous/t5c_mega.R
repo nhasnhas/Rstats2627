@@ -1,9 +1,16 @@
 ##### terms #####
-### distribution function
+### Distribution function
 #
-### density function
+### Density function
 # Cannot have negatives values in its domain (doesn't exist x such that f(x)<0)
 # 
+### How to integrate a case-when function by hand
+#
+#
+
+
+
+
 
 ##### +++++++++++ ##############################################################
 
@@ -15,10 +22,10 @@ t5c_distribution_function_from_density_function <- function(fx){
   # integral from -infinite to x_i of fx dx
   # 
   ############# input ##################
-  # a case_when function fx
+  # a case_when density function fx
   #
-  ############# output (function) #################
-  # a distribution function F(x)
+  ############# output (case_when function) #################
+  # a case_when distribution function F(x)
   # 
   ############# usage ##################
   #
@@ -26,7 +33,7 @@ t5c_distribution_function_from_density_function <- function(fx){
   #   # x/2 if x between 0 and 2, 0 otherwise
   #
   #   case_when(
-  #     x >= 0 & x <= 2 ~ x/2
+  #     x >= 0 & x <= 2 ~ x/2,
   #     x < 0 | x > 2 ~ 0
   #   )
   # }
@@ -48,7 +55,7 @@ t5c_distribution_function_from_density_function <- function(fx){
   })
 }
 
-##### +++++++++++ ##############################################################
+##### +++++ Density functions +++++ ##############################################################
 
 t5c_density_function_mean <- function(fx){
   ############# description ############ 
@@ -68,7 +75,7 @@ t5c_density_function_mean <- function(fx){
   #   # x/2 if x between 0 and 2, 0 otherwise
   #
   #   case_when(
-  #     x >= 0 & x <= 2 ~ x/2
+  #     x >= 0 & x <= 2 ~ x/2,
   #     x < 0 | x > 2 ~ 0
   #   )
   # }
@@ -103,7 +110,7 @@ t5c_density_function_expected_value <- function(fx){
   #   # x/2 if x between 0 and 2, 0 otherwise
   #
   #   case_when(
-  #     x >= 0 & x <= 2 ~ x/2
+  #     x >= 0 & x <= 2 ~ x/2,
   #     x < 0 | x > 2 ~ 0
   #   )
   # }
@@ -134,7 +141,7 @@ t5c_density_function_variance <- function(fx){
   #   # x/2 if x between 0 and 2, 0 otherwise
   #
   #   case_when(
-  #     x >= 0 & x <= 2 ~ x/2
+  #     x >= 0 & x <= 2 ~ x/2,
   #     x < 0 | x > 2 ~ 0
   #   )
   # }
@@ -168,12 +175,12 @@ t5c_density_function_standard_deviation <- function(fx){
   #   # x/2 if x between 0 and 2, 0 otherwise
   #
   #   case_when(
-  #     x >= 0 & x <= 2 ~ x/2
+  #     x >= 0 & x <= 2 ~ x/2,
   #     x < 0 | x > 2 ~ 0
   #   )
   # }
   #
-  # t5c_density_function_standard_deviation(fx) #todo
+  # t5c_density_function_standard_deviation(fx) # 0.4714045
   #
   
   
