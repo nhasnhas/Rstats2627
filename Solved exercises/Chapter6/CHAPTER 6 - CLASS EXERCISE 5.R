@@ -1,3 +1,4 @@
+########################### USED FUNCTIONS!!!!: ###########################
 # t6_prob_sample_quasivariance: sigma^2 is already known
 t6_prob_sample_quasivariance <- function(s2_val, sigma2, n, lower.tail = TRUE) {
   # Returns P(S^2 <= s2_val) if lower.tail = TRUE, or P(S^2 > s2_val) if 
