@@ -72,9 +72,8 @@ t6_prob_sample_quasivariance <- function(s2_val, sigma2, n, lower.tail = TRUE) {
 # which is the point estimate for sigma^2
 
 t6_sample_quasivariance <- function(x) {
-  return var(x)
+  return(var(x))
 }
-
 
 # -------------------------------------------------------------------------------------#
 # SAMPLE PROPORTION (p_hat) - BIG SAMPLES (n > 30) (Page 14)
