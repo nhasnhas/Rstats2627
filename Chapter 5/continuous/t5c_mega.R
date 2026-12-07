@@ -593,6 +593,9 @@ t5c_density_function_mode <- function(fx, search_interval = c(NULL, NULL)){
   # returns fx's (f(x)) mode
   #
   ############# usage ##################
+  # todo
+  # 
+  ############# notes ##################
   # this is an R aproximation, accurate if search_interval is correctly defined
   #
   
@@ -621,8 +624,12 @@ t5c_distribution_function_quantile <- function(Fx, p, search_interval = c(NULL, 
   # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # this is an R approximation using root finding, accurate if search_interval covers the support
+  # todo
+  # 
+  ############# notes ##################
+  # this is an R approximation using root finding, accurate if search_interval is the domain
   #
+  
   if (p < 0 || p > 1) {
     stop("Probability 'p' must be between 0 and 1.")
   }
@@ -632,44 +639,59 @@ t5c_distribution_function_quantile <- function(Fx, p, search_interval = c(NULL, 
 
 
 ##### +++++++++++ ##############################################################
-t5c_distribution_function_median <- function(Fx){
+
+t5c_distribution_function_median <- function(Fx, search_interval = c(NULL, NULL)){
   ############# description ############ 
-  # todo
+  # finds the median (Me) of a cumulative distribution function
+  # 
+  # The median is the value x that splits the probability distribution in half,
+  # corresponding to the 0.5 quantile (50th percentile): F(x) = 0.5
   #
   ############# input ##################
-  # todo
+  # Fx: cumulative distribution function Fx (F(x))
+  # search_interval: c(min, max), min and max are numbers 
+  #                  range in which you suspect the median may be, the function's Fx input domain works right
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the x value corresponding to the median (p = 0.5)
   #
   ############# usage ##################
-  # todo
   #
   ############# notes ############
-  # todo
+  # since internally it calls t5c_distribution_function_quantile()
+  # this is an R approximation using root finding, accurate if search_interval is the domain
   #
   
-  # todo: include normal distribution formula?
+  t5c_distribution_function_quantile(Fx, p = 0.5, search_interval = search_interval)
 }
 
 ##### +++++++++++ ##############################################################
-t5c_distribution_function_IQR <- function(Fx){
+t5c_distribution_function_IQR <- function(Fx, search_interval = c(NULL, NULL)){
   ############# description ############ 
-  # todo
+  # finds the interquartile range (IQR or Rc) of a cumulative distribution function
+  # 
+  # The IQR measures statistical dispersion and is calculated as the difference between 
+  # the third quartile (Q3, p = 0.75) and the first quartile (Q1, p = 0.25): IQR = Q3 - Q1
   #
   ############# input ##################
-  # todo
+  # Fx: cumulative distribution function Fx (F(x))
+  # search_interval: c(min, max), min and max are numbers 
+  #                  range in which you suspect the quartiles may be, the function's Fx input domain works right
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # todo
+  # 
   #
   ############# notes ############
-  # todo
+  # since internally calls t5c_distribution_function_quantile()
+  # this is an R approximation using root finding, accurate if search_interval is the domain
   #
+  q1 <- t5c_distribution_function_quantile(Fx, p = 0.25, search_interval = search_interval)
+  q3 <- t5c_distribution_function_quantile(Fx, p = 0.75, search_interval = search_interval)
   
+  q3 - q1
 }
 
 ##### +++++++++++ ##############################################################
