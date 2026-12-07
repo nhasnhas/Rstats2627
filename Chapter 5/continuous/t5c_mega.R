@@ -697,212 +697,260 @@ t5c_distribution_function_IQR <- function(Fx, search_interval = c(NULL, NULL)){
 ##### +++++ UNIFORM DISTRIBUTION +++++ ##############################################################
 t5c_get_uniform_distribution_density_function <- function(from_a, to_b){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a case_when density function for a continuous uniform distribution
+  # f(x) = 1/(b - a) for all x in [a, b], 0 otherwise
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # mean (mu) = (a + b) / 2
+  # sigma^2 = (b - a)^2 /1 2
   #
   ############# input ##################
   # todo
   #
-  ############# output #################
-  # todo
+  ############# output (case_when function) #################
+  # a case_when density function fx (f(x))
   #
   ############# usage ##################
-  # todo
+  #
+  # fx <- t5c_get_uniform_distribution_density_function(0, 10)
+  # fx(5)  # 0.1
+  # fx(-1) # 0
   #
   ############# notes ############
-  # todo
+  # requires dplyr library for case_when
   #
   
+  if (from_a >= to_b) stop("from_a must be strictly less than to_b.")
+  
+  function(x){
+    dplyr::case_when(
+      x >= from_a & x <= to_b ~ 1 / (to_b - from_a),
+      x < from_a | x > to_b ~ 0
+    )
+  }
 }
 
 t5c_get_uniform_distribution_distribution_function <- function(from_a, to_b){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a case_when cumulative distribution function for a continuous uniform distribution
+  # F(x) = 0 for x < a
+  # F(x) = (x - a)/(b - a) for x in [a, b]
+  # F(x) = 1 for x > b
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # mean (mu) = (a + b) / 2
+  # sigma^2 = (b - a)^2 / 12
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (case_when function) #################
+  # a case_when distribution function Fx (F(x))
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # Fx <- t5c_get_uniform_distribution_distribution_function(0, 10)
+  # Fx(-1) # 0
+  # Fx(2.5) # 0.25
+  # Fx(12) # 1
   #
   
+  if (from_a >= to_b) stop("from_a must be strictly less than to_b.")
+  
+  function(x){
+    dplyr::case_when(
+      x < from_a ~ 0,
+      x >= from_a & x <= to_b ~ (x - from_a) / (to_b - from_a),
+      x > to_b ~ 1
+    )
+  }
 }
 
-
-t5c_uniform_distribution_mean <- function(a,b){
+t5c_uniform_distribution_mean <- function(from_a, to_b){
   ############# description ############ 
-  # mean (mu) = (a + b)/2
+  # function for obtaining the mean of a continuous uniform distribution
+  # median(Me) = mean (mu) = Expected value E(x) = quantile 0.5 = (a + b) / 2
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its mean (mu)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_uniform_distribution_mean(0, 10) # 5
   #
   ############# notes ############
-  # todo
+  # exact analytical formula
   #
   
-  # todo
+  if (from_a >= to_b) stop("from_a must be strictly less than to_b.")
+  
+  (from_a + to_b) / 2
 }
 
-t5c_uniform_distribution_expected_value <- function(a,b){
+t5c_uniform_distribution_expected_value <- function(from_a, to_b){
   ############# description ############ 
-  # todo
+  # function for obtaining the expected value of a continuous uniform distribution
+  # median(Me) = mean (mu) = Expected value E(x) = quantile 0.5 = (a + b) / 2
+  #
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its expected value E(X)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_uniform_distribution_expected_value(0, 10) # 5
   #
   
-  # todo
+  t5c_uniform_distribution_mean(from_a, to_b)
 }
 
-t5c_uniform_distribution_standard_deviation <- function(a,b){
+t5c_uniform_distribution_variance <- function(from_a, to_b){
   ############# description ############ 
-  # todo
+  # function for obtaining the variance of a continuous uniform distribution
+  # sigma^2 = Var(X) = (b - a)^2 / 12
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its variance Var(X)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_uniform_distribution_variance(0, 10) # 8.333333
   #
   ############# notes ############
-  # todo
+  # exact analytical formula
   #
   
-  # todo
+  if (from_a >= to_b) stop("from_a must be strictly less than to_b.")
+  
+  ((to_b - from_a)^2) / 12
 }
 
-t5c_uniform_distribution_variance <- function(a,b){
+t5c_uniform_distribution_standard_deviation <- function(from_a, to_b){
   ############# description ############ 
-  # todo
+  # function for obtaining the standard deviation of a continuous uniform distribution
+  # sigma = +sqrt(sigma^2) = (b - a) / sqrt(12)
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its standard deviation (sigma)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_uniform_distribution_standard_deviation(0, 10) # 2.886751
   #
   
-  # todo
+  sqrt(t5c_uniform_distribution_variance(from_a, to_b))
 }
 
-t5c_uniform_distribution_mode <- function(a,b){
+t5c_uniform_distribution_mode <- function(from_a, to_b){
   ############# description ############ 
-  # todo
+  # finds the mode of a continuous uniform distribution
+  # Since f(x) = 1/(b - a) is constant across [a, b], every value in [a, b] is a mode
+  # THIS MEANS THE WHOLE INTERVAL [a, b] IS THE MODE, THERE IS NO UNIQUE MODE
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (NA + console message) #################
+  # returns NA (or any value in [a, b] mathematically) and prints a clarification message
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_uniform_distribution_mode(0, 10)
   #
   ############# notes ############
-  # todo
+  # A continuous uniform distribution has no unique mode; any x in [a, b] maximizes f(x)
   #
   
-  # todo
+  if (from_a >= to_b) stop("from_a must be strictly less than to_b.")
+  
+  message(sprintf("No unique mode: any value in [%.4f, %.4f] is a mode.", from_a, to_b))
+  return(NA_real_)
 }
 
-t5c_uniform_distribution_quantile <- function(a,b){
+t5c_uniform_distribution_quantile <- function(from_a, to_b, p){
   ############# description ############ 
-  # todo
+  # finds a quantile (or percentile) of a continuous uniform distribution
+  # Solves F(x) = p 
+  # this is:
+  # x = a + p * (b - a)
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
+  # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_uniform_distribution_quantile(0, 10, p = 0.25) # 2.5
   #
   
-  # todo
+  if (from_a >= to_b) stop("from_a must be strictly less than to_b.")
+  if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
+  
+  from_a + p * (to_b - from_a)
 }
 
-t5c_uniform_distribution_median <- function(a,b){
+t5c_uniform_distribution_median <- function(from_a, to_b){
   ############# description ############ 
-  # todo
-  #
+  # finds the median (Me) of a continuous uniform distribution
+  # median(Me) = mean (mu) = Expected value E(x) = quantile 0.5 = (a + b) / 2
+  # 
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the median (Me)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_uniform_distribution_median(0, 10) # 5
   #
   
-  # todo
+  t5c_uniform_distribution_quantile(from_a, to_b, p = 0.5)
 }
 
-t5c_uniform_distribution_IQR <- function(a,b){
+##### +++++++++++ ##############################################################
+
+t5c_uniform_distribution_IQR <- function(from_a, to_b){
   ############# description ############ 
-  # todo
+  # finds the interquartile range (IQR or Rc) of a continuous uniform distribution
+  # IQR = Q3 - Q1 = (b - a) / 2
   #
   ############# input ##################
-  # todo
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
+  # t5c_uniform_distribution_IQR(0, 10) # 5
+  # 
   
-  # todo
+  q1 <- t5c_uniform_distribution_quantile(from_a, to_b, p = 0.25)
+  q3 <- t5c_uniform_distribution_quantile(from_a, to_b, p = 0.75)
+  
+  q3 - q1
 }
+
 
 
 ##### +++++ NORMAL DISTRIBUTION +++++ ##############################################################
