@@ -547,7 +547,7 @@ t5c_verify_density_function <- function(fx){
 }
 
 ##### +++++++++++ ##############################################################
-t5c_represent_case_when_function <- function(fx){
+t5c_represent_case_when_function <- function(fx, interval = c(-50, 50)){
   ############# description ############ 
   # function for generating the plot of a case when function fx,
   # you can input a density or distribution function,
@@ -568,28 +568,35 @@ t5c_represent_case_when_function <- function(fx){
   # todo
   #
   
+  curve(fx(x), from = interval[1], to = interval[2], lwd = 2, col = "blue",
+  main = "f(x) representation", xlab = "x", ylab = "f(x)")
+  
 }
 
 ##### +++++++++++ ##############################################################
-t5c_density_function_mode <- function(fx){
+t5c_density_function_mode <- function(fx, search_interval = c(NULL, NULL)){
   ############# description ############ 
-  # todo
+  # finds the mode of a density function
+  # 
+  # The mode is the highest value in the function's output (domain)
+  # to find it you must find the points of the derivative of fx (f'(x)) that equals 0 (local maximums and minimums)
+  # and of those points find which is the global maximum
+  # 
+  # t5c_represent_case_when_function() may help you visualize it and find it visually
   #
   ############# input ##################
-  # todo
+  # fx: density function fx (f(x))
+  # search_interval: c(min, max), min and max are numbers 
+  #                  range in which you suspect mode may be, the function's fx input domain works right
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns fx's (f(x)) mode
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # this is an R aproximation accurate if search_interval is correctly defined
   #
   
-  # todo: include normal distribution formulas?
-  
+  optimize(fx, interval = search_interval, maximum = TRUE)$maximum
 }
 
 ##### +++++++++++ ##############################################################
