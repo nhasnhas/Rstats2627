@@ -593,7 +593,7 @@ t5c_density_function_mode <- function(fx, search_interval = c(NULL, NULL)){
   # returns fx's (f(x)) mode
   #
   ############# usage ##################
-  # this is an R aproximation accurate if search_interval is correctly defined
+  # this is an R aproximation, accurate if search_interval is correctly defined
   #
   
   optimize(fx, interval = search_interval, maximum = TRUE)$maximum
