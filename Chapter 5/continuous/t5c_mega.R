@@ -195,48 +195,263 @@ t5c_density_function_standard_deviation <- function(fx){
 }
 
 ##### +++++ P(a⪋x⪋b)=c +++++ ###################################################
-t5c_complete_Fx_P_a_x_b_eq_c <- function(Fx, a, op1, op2, b, c){
+t5c_complete_Fx_P_a_x_b_eq_c <- function(Fx, a = NULL, op1 = NULL, op2 = NULL, b = NULL, c = NULL,
+                                         search_interval = c(NULL, NULL)){
   ############# description ############ 
   # function for given Fx, op1, op2 and two of a, b or c, and get the full expression P(a⪋x⪋b)=c
   # ⪋ will match whatever you input, I use the ⪋ symbol to express all posibilities
+  # Applies F(b) - F(a) using the distribution function Fx
   #
+  # P(a ≤ X ≤ b) =
+  # integral from a to b of f(x) dx =
+  # F (b) − F (a)
+  #
+  # todo: add operations used (1 - Fx(a), ...)
+  # 
   ############# input ##################
-  # a case_when distribution function Fx (F(x))
+  # Fx: a case_when distribution function Fx (F(x))
+  # a: left bound number (or NULL if single-sided or solving for a)
+  # op1: string ("<", "<=", ">", ">=", "=") or NULL
+  # op2: string ("<", "<=", ">", ">=", "=") or NULL
+  # b: right bound number (or NULL if single-sided or solving for b)
+  # c: probability value in [0, 1] (or NULL if solving for c)
+  # search_interval: numeric vector c(min, max) used when solving for missing a or b,
+  #                  range in which you suspect missing variable may be, the function's fx input domain works right
   #
-  ############# output #################
-  # todo
+  ############# output (number + console log) #################
+  # prints the completed probability statement and returns the solved numeric value (a, b, or c)
   #
   ############# usage ##################
-  # todo
+  #
+  # Fx <- function(x){
+  #   case_when(
+  #     x < 0 ~ 0,
+  #     x >= 0 & x <= 2 ~ x^2 / 4,
+  #     x > 2 ~ 1
+  #   )
+  # }
+  #
+  # # P(0.5 <= X <= 1.5) = c
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 0.5, op1 = "<=", op2 = "<=", b = 1.5)
+  #
+  # # P(X <= 0.5) = c
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op2 = "<=", b = 0.5)
+  #
+  # # P(X > 1.5) = c
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op2 = ">", b = 1.5)
+  #
+  # # P(1.5 <= X) = c  (equivalent to P(X >= 1.5))
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 1.5, op1 = "<=")
+  #
+  # # P(1.5 > X) = c  (equivalent to P(X < 1.5))
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 1.5, op1 = ">")
+  #
+  # # P(X = 1) = c
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op2 = "=", b = 1)
+  #
+  # # P(X <= b) = 0.5
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op2 = "<=", c = 0.5, search_interval = c(0, 2))
+  #
+  # # P(a <= X <= 1.5) = 0.5
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op1 = "<=", op2 = "<=", b = 1.5, c = 0.5, search_interval = c(0, 2))
   #
   ############# related functions ############
   # t5c_complete_fx_P_a_x_b_eq_c applies integral from a to b of density function fx
   #
   
-  # todo: include normal/uniform distribution formulas?
+  # Helper to evaluate probability given numeric a and b
+  eval_prob <- function(a_val, b_val) {
+    # Case 1: Double-sided (both a and b present)
+    if (!is.null(a_val) && !is.null(b_val)) {
+      if (identical(op1, "=") || identical(op2, "=")) return(0)
+      if (op1 %in% c("<", "<=") && op2 %in% c("<", "<=")) {
+        return(Fx(b_val) - Fx(a_val))
+      } else if (op1 %in% c(">", ">=") && op2 %in% c(">", ">=")) {
+        return(Fx(a_val) - Fx(b_val))
+      } else {
+        stop("For double-sided intervals, op1 and op2 must point in the same direction (e.g. '<=' and '<=').")
+      }
+    }
+    
+    # Case 2: Only b is present -> P(X op2 b)
+    if (is.null(a_val) && !is.null(b_val)) {
+      if (is.null(op2)) stop("op2 must be provided when b is used without a.")
+      if (op2 == "=") return(0)
+      if (op2 %in% c("<", "<=")) return(Fx(b_val))
+      if (op2 %in% c(">", ">=")) return(1 - Fx(b_val))
+      stop("Invalid op2.")
+    }
+    
+    # Case 3: Only a is present -> P(a op1 X)
+    if (!is.null(a_val) && is.null(b_val)) {
+      if (is.null(op1)) stop("op1 must be provided when a is used without b.")
+      if (op1 == "=") return(0)
+      if (op1 %in% c("<", "<=")) return(1 - Fx(a_val)) # a <= X  <=>  X >= a
+      if (op1 %in% c(">", ">=")) return(Fx(a_val))     # a >= X  <=>  X <= a
+      stop("Invalid op1.")
+    }
+    
+    stop("At least one bound (a or b) must be specified or solved for.")
+  }
   
+  # Helper to format and print the expression
+  print_expr <- function(a_val, b_val, c_val) {
+    left_part  <- if (!is.null(a_val)) paste0(round(a_val, 6), " ", op1, " ") else ""
+    right_part <- if (!is.null(b_val)) paste0(" ", op2, " ", round(b_val, 6)) else ""
+    expr <- paste0("P(", left_part, "X", right_part, ") = ", round(c_val, 6))
+    cat(expr, "\n")
+  }
+  
+  # Determine which parameter (c, b, or a) is missing and solve
+  if (is.null(c)) {
+    c_solved <- eval_prob(a, b)
+    print_expr(a, b, c_solved)
+    return(c_solved)
+  } else if (is.null(b) && !is.null(op2)) {
+    b_solved <- uniroot(function(x) eval_prob(a, x) - c, interval = search_interval)$root
+    print_expr(a, b_solved, c)
+    return(b_solved)
+  } else if (is.null(a) && !is.null(op1)) {
+    a_solved <- uniroot(function(x) eval_prob(x, b) - c, interval = search_interval)$root
+    print_expr(a_solved, b, c)
+    return(a_solved)
+  } else {
+    stop("Provide either (a, b) to find c, or c with one bound/operator to solve for the missing bound.")
+  }
 }
 
-t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a, op1, op2, b, c){
+##### +++++++++++ ##############################################################
+
+t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a = NULL, op1 = NULL, op2 = NULL, b = NULL, c = NULL,
+                                         search_interval = c(NULL, NULL)){
   ############# description ############ 
   # function for given fx, op1, op2 and two of a, b or c, and get the full expression P(a⪋x⪋b)=c
   # ⪋ will match whatever you input, I use the ⪋ symbol to express all posibilities
+  # check the usage function to see it in action
+  # 
+  # P(a ≤ X ≤ b) =
+  # integral from a to b of f(x) dx =
+  # F (b) − F (a)
+  # 
+  # todo: add operations used (1 - Fx(a), ...)
   #
   ############# input ##################
-  # a case_when distribution function Fx (F(x))
+  # fx: a case_when density function fx (f(x))
+  # a: left bound number (or NULL if single-sided or solving for a)
+  # op1: string ("<", "<=", ">", ">=", "=") or NULL
+  # op2: string ("<", "<=", ">", ">=", "=") or NULL
+  # b: right bound number (or NULL if single-sided or solving for b)
+  # c: probability value in [0, 1] (or NULL if solving for c)
+  # search_interval: numeric vector c(min, max) used when solving for missing a or b,
+  #                  range in which you suspect missing variable may be, the function's fx input domain works right
   #
-  ############# output #################
-  # todo
+  ############# output (number + console log) #################
+  # prints the completed statement and returns the solved numeric value (a, b or c)
   #
   ############# usage ##################
-  # todo
+  #
+  # fx <- function(x){
+  #   case_when(
+  #     x >= 0 & x <= 2 ~ x/2,
+  #     x < 0 | x > 2 ~ 0
+  #   )
+  # }
+  #
+  # #P(0.5 <= X <= 1.5) = c
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, a = 0.5, op1 = "<=", op2 = "<=", b = 1.5)
+  #
+  # # P(X <= 0.5) = c
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, op2 = "<=", b = 0.5)
+  #
+  # # P(X >= 1.5) = c
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, op2 = ">=", b = 1.5)
+  #
+  # # P(0.5 < X) = c  (equivalent to P(X > 0.5))
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, a = 0.5, op1 = "<")
+  #
+  # # P(1.5 >= X) = c  (equivalent to P(X <= 1.5))
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, a = 1.5, op1 = ">=")
+  #
+  # # P(1 = X) = 0
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, a = 1, op1 = "=")
+  #
+  # # P(X <= b) = 0.75
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, op2 = "<=", c = 0.75, search_interval = c(0, 2))
+  #
+  # # P(a < X < 1.5) = 0.5
+  # t5c_complete_fx_P_a_x_b_eq_c(fx, op1 = "<", op2 = "<", b = 1.5, c = 0.5, search_interval = c(0, 2))
   #
   ############# related functions ############
   # t5c_complete_Fx_P_a_x_b_eq_c applies F(b) - F(a), using the distribution function Fx
   #
   
-  # todo: include normal/uniform distribution formulas?
+  # Helper to integrate fx safely
+  integrate_fx <- function(lower_lim, upper_lim) {
+    if (lower_lim >= upper_lim) return(0)
+    integrate(fx, lower = lower_lim, upper = upper_lim)$value
+  }
+  
+  # Helper to evaluate probability given numeric a and b
+  eval_prob <- function(a_val, b_val) {
+    # Case 1: Double-sided (both a and b present)
+    if (!is.null(a_val) && !is.null(b_val)) {
+      if (identical(op1, "=") || identical(op2, "=")) return(0)
+      if (op1 %in% c("<", "<=") && op2 %in% c("<", "<=")) {
+        return(integrate_fx(a_val, b_val))
+      } else if (op1 %in% c(">", ">=") && op2 %in% c(">", ">=")) {
+        return(integrate_fx(b_val, a_val))
+      } else {
+        stop("For double-sided intervals, op1 and op2 must point in the same direction (e.g. '<=' and '<=').")
+      }
+    }
+    
+    # Case 2: Only b is present -> P(X op2 b)
+    if (is.null(a_val) && !is.null(b_val)) {
+      if (is.null(op2)) stop("op2 must be provided when b is used without a.")
+      if (op2 == "=") return(0)
+      if (op2 %in% c("<", "<=")) return(integrate_fx(-Inf, b_val))
+      if (op2 %in% c(">", ">=")) return(integrate_fx(b_val, Inf))
+      stop("Invalid op2.")
+    }
+    
+    # Case 3: Only a is present -> P(a op1 X)
+    if (!is.null(a_val) && is.null(b_val)) {
+      if (is.null(op1)) stop("op1 must be provided when a is used without b.")
+      if (op1 == "=") return(0)
+      if (op1 %in% c("<", "<=")) return(integrate_fx(a_val, Inf))  # a <= X  <=>  X >= a
+      if (op1 %in% c(">", ">=")) return(integrate_fx(-Inf, a_val)) # a >= X  <=>  X <= a
+      stop("Invalid op1.")
+    }
+    
+    stop("At least one bound (a or b) must be specified or solved for.")
+  }
+  
+  # Helper to format and print the expression
+  print_expr <- function(a_val, b_val, c_val) {
+    left_part  <- if (!is.null(a_val)) paste0(round(a_val, 6), " ", op1, " ") else ""
+    right_part <- if (!is.null(b_val)) paste0(" ", op2, " ", round(b_val, 6)) else ""
+    expr <- paste0("P(", left_part, "X", right_part, ") = ", round(c_val, 6))
+    cat(expr, "\n")
+  }
+  
+  # Determine which parameter (c, b, or a) is missing and solve
+  if (is.null(c)) {
+    c_solved <- eval_prob(a, b)
+    print_expr(a, b, c_solved)
+    return(c_solved)
+  } else if (is.null(b) && !is.null(op2)) {
+    b_solved <- uniroot(function(x) eval_prob(a, x) - c, interval = search_interval)$root
+    print_expr(a, b_solved, c)
+    return(b_solved)
+  } else if (is.null(a) && !is.null(op1)) {
+    a_solved <- uniroot(function(x) eval_prob(x, b) - c, interval = search_interval)$root
+    print_expr(a_solved, b, c)
+    return(a_solved)
+  } else {
+    stop("Provide either (a, b) to find c, or c with one bound/operator to solve for the missing bound.")
+  }
 }
+  
 
 ##### +++++ todo +++++ ##############################################################
 t5c_verify_density_function <- function(fx){
