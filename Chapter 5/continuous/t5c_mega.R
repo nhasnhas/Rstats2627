@@ -1234,213 +1234,235 @@ t5c_normal_distribution_IQR <- function(mu, sigma){
 
 ##### +++++ CHI SQUARE DISTRIBUTION +++++ ##############################################################
 
-t5c_get_chi_distribution_density_function <- function(from_a, to_b){
+t5c_get_chi_distribution_density_function <- function(df){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a density function for a chi-square distribution X ~ chi^2(k)
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # mean (mu) = k
+  # variance (sigma^2) = 2 * k
+  # mode (Mo) = max(k - 2, 0)
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a density function fx (f(x))
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # fx <- t5c_get_chi_distribution_density_function(df = 4)
+  # fx(2)  # 0.1839397
+  # fx(-1) # 0
   #
   
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  function(x){
+    stats::dchisq(x, df = df)
+  }
 }
 
-t5c_get_chi_distribution_distribution_function <- function(from_a, to_b){
+t5c_get_chi_distribution_distribution_function <- function(df){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a cumulative distribution function (CDF) for a chi-square distribution
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # mean (mu) = k
+  # variance (sigma^2) = 2 * k
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
-  # todo
+  # Fx <- t5c_get_chi_distribution_distribution_function(df = 4)
+  # Fx(-1)   # 0
+  # Fx(3.36) # 0.5005013
   #
-  ############# notes ############
-  # todo
-  #
+
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
   
+  function(x){
+    stats::pchisq(x, df = df)
+  }
 }
 
 
-t5c_chi_distribution_mean <- function(a,b){
+t5c_chi_distribution_mean <- function(df){
   ############# description ############ 
-  # mean (mu) = (a + b)/2
+  # function for obtaining the mean of a chi-square distribution
+  # mean (mu) = Expected value E(X) = k
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its mean (mu)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_chi_distribution_mean(df = 5) # 5
   #
   ############# notes ############
-  # todo
+  # exact analytical formula
   #
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
   
-  # todo
+  df
 }
 
-t5c_chi_distribution_expected_value <- function(a,b){
+t5c_chi_distribution_expected_value <- function(df){
   ############# description ############ 
-  # todo
+  # function for obtaining the expected value of a chi-square distribution
+  # Expected value E(X) = mean (mu) = k
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its expected value E(X)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_chi_distribution_expected_value(df = 5) # 5
   #
   ############# notes ############
-  # todo
+  # wrapper around t5c_chi_distribution_mean
   #
-  
-  # todo
+  t5c_chi_distribution_mean(df)
 }
 
-t5c_chi_distribution_standard_deviation <- function(a,b){
+t5c_chi_distribution_variance <- function(df){
   ############# description ############ 
-  # todo
+  # function for obtaining the variance of a chi-square distribution
+  # sigma^2 = Var(X) = 2 * k
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its variance Var(X)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_chi_distribution_variance(df = 5) # 10
   #
   
-  # todo
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  2 * df
 }
 
-t5c_chi_distribution_variance <- function(a,b){
+t5c_chi_distribution_standard_deviation <- function(df){
   ############# description ############ 
-  # todo
+  # function for obtaining the standard deviation of a chi-square distribution
+  # sigma = +sqrt(sigma^2) = sqrt(2 * k)
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its standard deviation (sigma)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_chi_distribution_standard_deviation(df = 8) # 4
   #
   
-  # todo
+  sqrt(t5c_chi_distribution_variance(df))
 }
 
-t5c_chi_distribution_mode <- function(a,b){
+t5c_chi_distribution_mode <- function(df){
   ############# description ############ 
-  # todo
+  # finds the mode of a chi-square distribution
+  # Mode (Mo) = max(k - 2, 0)
+  # For df <= 2, the density is strictly decreasing for x > 0, so the mode is at 0.
+  # For df > 2, the distribution has a unique interior peak at df - 2.
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the mode (Mo)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_chi_distribution_mode(df = 5) # 3
+  # t5c_chi_distribution_mode(df = 1) # 0
   #
   ############# notes ############
-  # todo
+  # exact analytical formula; note that for df < 2, density approaches Inf as x -> 0+
   #
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
   
-  # todo
+  max(df - 2, 0)
 }
 
-t5c_chi_distribution_quantile <- function(a,b){
+t5c_chi_distribution_quantile <- function(df, p){
   ############# description ############ 
-  # todo
+  # finds a quantile (or percentile) of a chi-square distribution
+  # Solves F(x) = p using the inverse CDF (qchisq)
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # todo
+  # t5c_chi_distribution_quantile(df = 4, p = 0.95) # 9.487729
   #
-  ############# notes ############
-  # todo
-  #
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
   
-  # todo
+  stats::qchisq(p, df = df)
 }
 
-t5c_chi_distribution_median <- function(a,b){
+t5c_chi_distribution_median <- function(df){
   ############# description ############ 
-  # todo
+  # finds the median (Me) of a chi-square distribution
+  # No closed-form expression exists
+  # Computed exactly via the quantile function at p = 0.5
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the median (Me)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_chi_distribution_median(df = 4) # 3.356694
   #
   ############# notes ############
-  # todo
+  # unlike uniform and normal distributions, chi-square is right-skewed: mode <= median < mean
   #
-  
-  # todo
+  t5c_chi_distribution_quantile(df, p = 0.5)
 }
 
-t5c_chi_distribution_IQR <- function(a,b){
+t5c_chi_distribution_IQR <- function(df){
   ############# description ############ 
-  # todo
+  # finds the interquartile range (IQR or Rc) of a chi-square distribution
+  # IQR = Q3 - Q1
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (k), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_chi_distribution_IQR(df = 4) # 3.455779
   #
   ############# notes ############
-  # todo
+  # computed via Q3 - Q1 using t5c_chi_distribution_quantile
   #
-  
-  # todo
+  q1 <- t5c_chi_distribution_quantile(df, p = 0.25)
+  q3 <- t5c_chi_distribution_quantile(df, p = 0.75)
+  q3 - q1
 }
 
 ##### +++++ STUDENT'S T-DISTRIBUTION +++++ ##############################################################
