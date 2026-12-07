@@ -1,11 +1,13 @@
 ##### terms #####
 ### Distribution function F(x)
-#
+# todo
 ### Density function f(x)
-# Cannot have negatives values in its domain (doesn't exist x such that f(x)<0)
+# todo
+# Cannot have negatives values in its range (doesn't exist x such that f(x)<0) (doesn't produce negative output values)
+# todo
 # 
 ### How to integrate a case-when function by hand
-#
+# todo
 #
 
 
@@ -457,7 +459,7 @@ t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a = NULL, op1 = NULL, op2 = NULL, b
 t5c_verify_density_function <- function(fx){
   ############# description ############ 
   # function that checks if a density function is valid, that means:
-  # - Cannot have negatives values in its domain (doesn't exist x such that f(x)<0)
+  # - Cannot have negatives values in its range (doesn't exist x such that f(x)<0) (doesn't produce negative output values)
   # - Area under the curve = 1 (integral from -Inf to Inf of f(x) dx = 1)
   #
   ############# input ##################
@@ -492,11 +494,11 @@ t5c_verify_density_function <- function(fx){
   #   # -1 at 0 
   #   #  2 at 1 
   #   #  0 otherwise
-  #   # its total area is 1, but has negative values in its domain
+  #   # its total area is 1, but has negative values in its range
   #
   #   case_when(
-  #     x = 0 ~ -1,
-  #     x = 1 ~ 2,
+  #     x == 0 ~ -1,
+  #     x == 1 ~ 2,
   #     TRUE ~ 0
   #   )
   # }
@@ -520,7 +522,7 @@ t5c_verify_density_function <- function(fx){
   }
   
   if (any(vals < 0)) {
-    warning("Invalid density function: contains negative values in its domain.")
+    warning("Invalid density function: contains negative values in its range. (produces negative output values)")
     return(FALSE)
   }
   
