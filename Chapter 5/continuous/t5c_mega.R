@@ -6,7 +6,16 @@
 # Cannot have negatives values in its range (doesn't exist x such that f(x)<0) (doesn't produce negative output values)
 # todo
 # 
+### How to derivate in R easily
+# todo
+# 
+### How to integrate
+# todo
+# 
 ### How to integrate a case-when function by hand
+# todo
+# 
+### How to derivate a case-when function by hand (you may use R to help you)
 # todo
 #
 
@@ -924,10 +933,8 @@ t5c_uniform_distribution_median <- function(from_a, to_b){
   # t5c_uniform_distribution_median(0, 10) # 5
   #
   
-  t5c_uniform_distribution_quantile(from_a, to_b, p = 0.5)
+  t5c_uniform_distribution_mean(from_a, to_b)
 }
-
-##### +++++++++++ ##############################################################
 
 t5c_uniform_distribution_IQR <- function(from_a, to_b){
   ############# description ############ 
@@ -951,234 +958,278 @@ t5c_uniform_distribution_IQR <- function(from_a, to_b){
   q3 - q1
 }
 
-
-
 ##### +++++ NORMAL DISTRIBUTION +++++ ##############################################################
+
 t5c_get_normal_distribution_density_function <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # function that generates a density function for a normal distribution N(mu, sigma)
+  # f(x) = (1 / (sigma * sqrt(2 * pi))) * e^(-0.5 * ((x - mu) / sigma)^2) for all x in (-Inf, Inf)
   #
   # properties:
-  # todo
+  # mean (mu) = median (Me) = mode (Mo) = Expected value E(X) = mu
+  # variance (sigma^2) = sigma^2
+  # standard deviation (sigma) = sigma
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a density function fx (f(x))
   #
   ############# usage ##################
-  # todo
+  #
+  # fx <- t5c_get_normal_distribution_density_function(0, 1)
+  # fx(0) # 0.3989423
+  # fx(1) # 0.2419707
   #
   ############# notes ############
-  # todo
+  # you may also use base R stats::dnorm
+  # todo: add example
   #
-  
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  function(x){
+    (1 / (sigma * sqrt(2 * pi))) * exp(-0.5 * ((x - mu) / sigma)^2)
+  }
 }
 
+
 ##### +++++++++++ ##############################################################
+
 t5c_get_STANDARD_normal_distribution_density_function <- function(){
   ############# description ############ 
   # standard normal distribution = N(0,1)
   # this is a macro for t5c_get_normal_distribution_density_function(0,1)
   #
   # properties:
-  # todo
+  # mean (mu) = median (Me) = mode (Mo) = Expected value E(X) = 0
+  # variance (sigma^2) = 1
+  # standard deviation (sigma) = 1
   #
   ############# input ##################
-  # todo
+  # none
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # the standard normal density function fz (f(z))
   #
   ############# usage ##################
-  # todo
+  #
+  # fz <- t5c_get_STANDARD_normal_distribution_density_function()
+  # fz(0) # 0.3989423
   #
   ############# notes ############
-  # todo
+  # macro wrapper for N(0, 1)
   #
-  
-  t5c_get_normal_distribution_density_function(0,1)
+  t5c_get_normal_distribution_density_function(0, 1)
 }
 
 t5c_get_normal_distribution_distribution_function <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # function that generates a cumulative distribution function (CDF) for a normal distribution
+  # F(x) = P(X <= x) = Phi((x - mu) / sigma) for all x in (-Inf, Inf)
+  #
+  # properties:
+  # mean (mu) = median (Me) = mode (Mo) = mu
+  # variance (sigma^2) = sigma^2
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # Fx <- t5c_get_normal_distribution_distribution_function(100, 15)
+  # Fx(100) # 0.5
+  # Fx(115) # 0.8413447
   #
-  
+
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  function(x){
+    stats::pnorm(x, mean = mu, sd = sigma)
+  }
 }
 
 
 t5c_normal_distribution_mean <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # function for obtaining the mean of a normal distribution
+  # median(Me) = mean(mu) = mode(Mo) = Expected value E(X) = quantile 0.5 = mu
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its mean (mu)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_normal_distribution_mean(10, 2) # 10
   #
   ############# notes ############
-  # todo
+  # exact analytical parameter
   #
-  
-  # todo
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  mu
 }
+
 
 t5c_normal_distribution_expected_value <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # function for obtaining the expected value of a normal distribution
+  # median(Me) = mean(mu) = mode(Mo) = Expected value E(X) = quantile 0.5 = mu
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its expected value E(X)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
-  
-  # todo
+  # t5c_normal_distribution_expected_value(10, 2) # 10
+
+  t5c_normal_distribution_mean(mu, sigma)
 }
+
 
 t5c_normal_distribution_standard_deviation <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # function for obtaining the standard deviation of a normal distribution
+  # sigma = +sqrt(sigma^2)
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its standard deviation (sigma)
   #
   ############# usage ##################
-  # todo
+  # t5c_normal_distribution_standard_deviation(10, 2) # 2
   #
   ############# notes ############
-  # todo
-  #
+  # exact analytical parameter
   
-  # todo
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  sigma
 }
+
 
 t5c_normal_distribution_variance <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # function for obtaining the variance of a normal distribution
+  # sigma^2 = Var(X)
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # its variance Var(X)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_normal_distribution_variance(10, 2) # 4
   #
   
-  # todo
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  sigma^2
 }
+
 
 t5c_normal_distribution_mode <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # finds the mode of a normal distribution
+  # median(Me) = mean(mu) = mode(Mo) = mu
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the unique mode (Mo)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
-  
-  # todo
+  # t5c_normal_distribution_mode(10, 2) # 10
+  # 
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  mu
 }
 
-t5c_normal_distribution_quantile <- function(mu, sigma){
+
+t5c_normal_distribution_quantile <- function(mu, sigma, p){
   ############# description ############ 
-  # todo
+  # finds a quantile (or percentile) of a normal distribution
+  # Solves F(x) = p using the inverse CDF (probit / qnorm):
+  # x = mu + sigma * Phi^(-1)(p)
+  #
+  # Phi(z): Takes a z-score and gives you the probability p (area to the left under the standard normal curve). In R, this is pnorm(z).
+  # Phi^(-1)(p): The inverse CDF (also called the probit or quantile function). It takes a probability p and gives you the corresponding z-score. In R, this is qnorm(p).
+  #
+  #
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
+  # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_normal_distribution_quantile(100, 15, p = 0.5) # 100
+  # t5c_normal_distribution_quantile(0, 1, p = 0.975)  # 1.959964
   #
   
-  # todo
+  if (sigma <= 0) stop("sigma must be strictly greater than 0.")
+  if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
+  stats::qnorm(p, mean = mu, sd = sigma)
 }
+
 
 t5c_normal_distribution_median <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # finds the median (Me) of a normal distribution
+  # median(Me) = mean(mu) = mode(Mo) = Expected value E(X) = quantile 0.5 = mu
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the median (Me)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_normal_distribution_median(10, 2) # 10
   #
   
-  # todo
+  mu
 }
+
 
 t5c_normal_distribution_IQR <- function(mu, sigma){
   ############# description ############ 
-  # todo
+  # finds the interquartile range (IQR or Rc) of a normal distribution
   #
   ############# input ##################
-  # todo
+  # mu: mean of the distribution (real number)
+  # sigma: standard deviation of the distribution (strictly positive number, sigma > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # todo
+  # t5c_normal_distribution_IQR(0, 1) # 1.34898
   #
   ############# notes ############
-  # todo
+  # computed via Q3 - Q1 using t5c_normal_distribution_quantile
   #
-  
-  # todo
+  q1 <- t5c_normal_distribution_quantile(mu, sigma, p = 0.25)
+  q3 <- t5c_normal_distribution_quantile(mu, sigma, p = 0.75)
+  q3 - q1
 }
 
 ##### +++++ CHI SQUARE DISTRIBUTION +++++ ##############################################################
