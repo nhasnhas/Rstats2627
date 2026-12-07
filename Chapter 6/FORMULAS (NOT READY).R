@@ -50,15 +50,31 @@ t6_dist_sample_mean_finite <- function(x_bar, mu, sd_val, n, N, lower.tail = TRU
 }
 
 # -------------------------------------------------------------------------------------#
-# SAMPLE QUASI-VARIANCE (S^2) 
+# SAMPLING DISTRIBUTION QUASI-VARIANCE (S^2) 
 # -------------------------------------------------------------------------------------#
+# NOTE!!: this is to be used when we already know the value of sigma^2, and 
+# want to find the probability that a random sample produces a quasi-variance
+# S^2 above or below some threshold
+
 #   ((n - 1) * S^2) / sigma^2 ~ Chi^2_(n - 1)
 
-t6_dist_sample_quasivariance <- function(s2_val, sigma2, n, lower.tail = TRUE) {
+t6_prob_sample_quasivariance <- function(s2_val, sigma2, n, lower.tail = TRUE) {
   # Returns P(S^2 <= s2_val) if lower.tail = TRUE, or P(S^2 > s2_val) if lower.tail = FALSE
   chi_stat <- ((n - 1) * s2_val) / sigma2
   return(pchisq(chi_stat, df = n - 1, lower.tail = lower.tail))
 }
+
+# -------------------------------------------------------------------------------------#
+# SAMPLE QUASI-VARIANCE (S^2) (POINT ESTIMATION)
+# -------------------------------------------------------------------------------------#
+# NOTE!!: this will bee used when we have a raw sample data x, and sigma^2 is
+# unknown. The built in function var(x) computes the sample quasi-variance S^2,
+# which is the point estimate for sigma^2
+
+t6_sample_quasivariance <- function(x) {
+  return var(x)
+}
+
 
 # -------------------------------------------------------------------------------------#
 # SAMPLE PROPORTION (p_hat) - BIG SAMPLES (n > 30) (Page 14)
