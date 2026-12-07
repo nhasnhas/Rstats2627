@@ -455,7 +455,7 @@ t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a = NULL, op1 = NULL, op2 = NULL, b
 }
   
 
-##### +++++ todo +++++ ##############################################################
+##### +++++++++++ ##############################################################
 t5c_verify_density_function <- function(fx){
   ############# description ############ 
   # function that checks if a density function is valid, that means:
@@ -694,7 +694,7 @@ t5c_distribution_function_IQR <- function(Fx, search_interval = c(NULL, NULL)){
   q3 - q1
 }
 
-##### +++++++++++ ##############################################################
+##### +++++ UNIFORM DISTRIBUTION +++++ ##############################################################
 t5c_get_uniform_distribution_density_function <- function(from_a, to_b){
   ############# description ############ 
   # function that generates a when_case density function for a continuous density distribution
@@ -719,7 +719,193 @@ t5c_get_uniform_distribution_density_function <- function(from_a, to_b){
   
 }
 
-##### +++++++++++ ##############################################################
+t5c_get_uniform_distribution_distribution_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+
+t5c_uniform_distribution_mean <- function(a,b){
+  ############# description ############ 
+  # mean (mu) = (a + b)/2
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_expected_value <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_standard_deviation <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_variance <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_mode <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_quantile <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_median <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_uniform_distribution_IQR <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+
+##### +++++ NORMAL DISTRIBUTION +++++ ##############################################################
 t5c_get_normal_distribution_density_function <- function(mu, sigma){
   ############# description ############ 
   # todo
@@ -767,11 +953,191 @@ t5c_get_STANDARD_normal_distribution_density_function <- function(){
   t5c_get_normal_distribution_density_function(0,1)
 }
 
+t5c_get_normal_distribution_distribution_function <- function(from_a, to_b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+
+t5c_normal_distribution_mean <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_expected_value <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_standard_deviation <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_variance <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_mode <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_quantile <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_median <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_normal_distribution_IQR <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
 ##### +++++++++++ ##############################################################
 
 #### todo: decide what to do with standarization, page 27 ####
 
-##### +++++++++++ ##############################################################
+##### +++++ APROXIMATIONS +++++ ##############################################################
 t5c_aproximate_binomial_distribution_to_normal_distribution <- function(){
   ############# description ############ 
   # todo
