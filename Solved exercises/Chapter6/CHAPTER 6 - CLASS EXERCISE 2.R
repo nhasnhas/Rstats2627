@@ -14,7 +14,7 @@ t6_dist_sample_mean <- function(x_bar, mu, sd_val, n,
 ###########################################################################
 
 
-# CHAPTER 6 - PAGES 15
+# CHAPTER 6 - PAGE 15
 # -------------------------------------------------------------------------
 # Given data:
 mu <- 6          # Population mean (months)
