@@ -1714,216 +1714,267 @@ t5c_studentst_distribution_IQR <- function(df){
   q3 <- t5c_studentst_distribution_quantile(df, p = 0.75)
   q3 - q1
 }
-
 ##### +++++ FISHER-SNEDECOR F-DISTRIBUTION +++++ ##############################################################
 
-t5c_get_fisherf_distribution_density_function <- function(from_a, to_b){
+t5c_get_fisherf_distribution_density_function <- function(df1, df2){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a density function for a Fisher-Snedecor F-distribution X ~ F(d1, d2)
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # todo
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a density function fx (f(x))
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # fx <- t5c_get_fisherf_distribution_density_function(df1 = 5, df2 = 10)
+  # fx(1)  # 0.5629393
+  # fx(-1) # 0
   #
   
+  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
+  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  
+  function(x){
+    stats::df(x, df1 = df1, df2 = df2)
+  }
 }
 
-t5c_get_fisherf_distribution_distribution_function <- function(from_a, to_b){
+t5c_get_fisherf_distribution_distribution_function <- function(df1, df2){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a cumulative distribution function (CDF) for a Fisher-Snedecor F-distribution
+  # F(x) = P(X <= x) = I_{(d1 * x) / (d1 * x + d2)}(d1 / 2, d2 / 2) for x > 0, 0 for x <= 0
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # mean (mu) = d2 / (d2 - 2) for d2 > 2
+  # variance (sigma^2) = (2 * d2^2 * (d1 + d2 - 2)) / (d1 * (d2 - 2)^2 * (d2 - 4)) for d2 > 4
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # Fx <- t5c_get_fisherf_distribution_distribution_function(df1 = 5, df2 = 10)
+  # Fx(-1)   # 0
+  # Fx(3.33) # 0.9501538
   #
   
+  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
+  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  
+  function(x){
+    stats::pf(x, df1 = df1, df2 = df2)
+  }
 }
 
 
-t5c_fisherf_distribution_mean <- function(a,b){
+t5c_fisherf_distribution_mean <- function(df1, df2){
   ############# description ############ 
-  # mean (mu) = (a + b)/2
+  # function for obtaining the mean of a Fisher-Snedecor F-distribution
+  # mean (mu) = Expected value E(X) = d2 / (d2 - 2) for d2 > 2, undefined (NaN) for d2 <= 2
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number or NaN + message) #################
+  # its mean (mu) if df2 > 2, or NaN with a message if df2 <= 2
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_fisherf_distribution_mean(df1 = 5, df2 = 10) # 1.25
+  # t5c_fisherf_distribution_mean(df1 = 5, df2 = 2)  # NaN
   #
   ############# notes ############
-  # todo
+  # Depends only on denominator degrees of freedom df2; undefined when df2 <= 2
   #
+  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
+  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
   
-  # todo
+  if (df2 <= 2) {
+    message("Mean is undefined (NaN) for df2 <= 2.")
+    return(NaN)
+  }
+  
+  df2 / (df2 - 2)
 }
 
-t5c_fisherf_distribution_expected_value <- function(a,b){
+t5c_fisherf_distribution_expected_value <- function(df1, df2){
   ############# description ############ 
-  # todo
+  # function for obtaining the expected value of a Fisher-Snedecor F-distribution
+  # Expected value E(X) = mean (mu) = d2 / (d2 - 2) for d2 > 2, undefined (NaN) for d2 <= 2
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number or NaN + message) #################
+  # its expected value E(X)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_fisherf_distribution_expected_value(df1 = 5, df2 = 10) # 1.25
   #
   
-  # todo
+  t5c_fisherf_distribution_mean(df1, df2)
 }
 
-t5c_fisherf_distribution_standard_deviation <- function(a,b){
+t5c_fisherf_distribution_variance <- function(df1, df2){
   ############# description ############ 
-  # todo
+  # function for obtaining the variance of a Fisher-Snedecor F-distribution
+  # sigma^2 = Var(X) = (2 * d2^2 * (d1 + d2 - 2)) / (d1 * (d2 - 2)^2 * (d2 - 4)) for d2 > 4
+  # For 2 < df2 <= 4, variance is Inf; for df2 <= 2, variance is undefined (NaN)
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number, Inf, or NaN + message) #################
+  # its variance Var(X)
   #
   ############# usage ##################
-  # todo
+  # t5c_fisherf_distribution_variance(df1 = 5, df2 = 10) # 0.5078125
+  # t5c_fisherf_distribution_variance(df1 = 5, df2 = 4)  # Inf
+  # t5c_fisherf_distribution_variance(df1 = 5, df2 = 2)  # NaN
   #
   ############# notes ############
-  # todo
+  # exact analytical piecewise definition based on denominator degrees of freedom df2
   #
+  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
+  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
   
-  # todo
+  if (df2 <= 2) {
+    message("Variance is undefined (NaN) for df2 <= 2.")
+    return(NaN)
+  }
+  
+  if (df2 <= 4) {
+    message("Variance is infinite (Inf) for 2 < df2 <= 4.")
+    return(Inf)
+  }
+  
+  (2 * (df2^2) * (df1 + df2 - 2)) / (df1 * ((df2 - 2)^2) * (df2 - 4))
 }
 
-t5c_fisherf_distribution_variance <- function(a,b){
+t5c_fisherf_distribution_standard_deviation <- function(df1, df2){
   ############# description ############ 
-  # todo
+  # function for obtaining the standard deviation of a Fisher-Snedecor F-distribution
+  # sigma = +sqrt(sigma^2) for df2 > 4
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number, Inf, or NaN + message) #################
+  # its standard deviation (sigma)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_fisherf_distribution_standard_deviation(df1 = 5, df2 = 10) # 0.7126096
   #
   
-  # todo
+  sqrt(t5c_fisherf_distribution_variance(df1, df2))
 }
 
-t5c_fisherf_distribution_mode <- function(a,b){
+t5c_fisherf_distribution_mode <- function(df1, df2){
   ############# description ############ 
-  # todo
+  # finds the mode of a Fisher-Snedecor F-distribution
+  # Mode (Mo) = ((d1 - 2) / d1) * (d2 / (d2 + 2)) for d1 > 2, and 0 for d1 <= 2
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the mode (Mo)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_fisherf_distribution_mode(df1 = 5, df2 = 10) # 0.5
+  # t5c_fisherf_distribution_mode(df1 = 2, df2 = 10) # 0
   #
   ############# notes ############
-  # todo
+  # exact analytical formula; for df1 < 2, density approaches Inf as x -> 0+
   #
   
-  # todo
+  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
+  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  
+  if (df1 <= 2) {
+    return(0)
+  }
+  
+  ((df1 - 2) / df1) * (df2 / (df2 + 2))
 }
 
-t5c_fisherf_distribution_quantile <- function(a,b){
+t5c_fisherf_distribution_quantile <- function(df1, df2, p){
   ############# description ############ 
-  # todo
+  # finds a quantile (or percentile) of a Fisher-Snedecor F-distribution
+  # Solves F(x) = p using the inverse CDF (qf)
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_fisherf_distribution_quantile(df1 = 5, df2 = 10, p = 0.95) # 3.325835
   #
   
-  # todo
+  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
+  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
+  
+  stats::qf(p, df1 = df1, df2 = df2)
 }
 
-t5c_fisherf_distribution_median <- function(a,b){
+t5c_fisherf_distribution_median <- function(df1, df2){
   ############# description ############ 
-  # todo
+  # finds the median (Me) of a Fisher-Snedecor F-distribution
+  # Computed via the quantile function at p = 0.5 (no elementary closed-form expression)
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the median (Me)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
+  # t5c_fisherf_distribution_median(df1 = 5, df2 = 10) # 0.9319332
   
-  # todo
+  t5c_fisherf_distribution_quantile(df1, df2, p = 0.5)
 }
 
-t5c_fisherf_distribution_IQR <- function(a,b){
+t5c_fisherf_distribution_IQR <- function(df1, df2){
   ############# description ############ 
-  # todo
+  # finds the interquartile range (IQR or Rc) of a Fisher-Snedecor F-distribution
+  # IQR = Q3 - Q1
   #
   ############# input ##################
-  # todo
+  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
+  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_fisherf_distribution_IQR(df1 = 5, df2 = 10) # 1.07778
   #
   
-  # todo
+  q1 <- t5c_fisherf_distribution_quantile(df1, df2, p = 0.25)
+  q3 <- t5c_fisherf_distribution_quantile(df1, df2, p = 0.75)
+  q3 - q1
 }
 
 
