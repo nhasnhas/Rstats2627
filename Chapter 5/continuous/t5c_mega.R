@@ -246,18 +246,87 @@ t5c_verify_density_function <- function(fx){
   # - Area under the curve = 1 (integral from -Inf to Inf of f(x) dx = 1)
   #
   ############# input ##################
-  # todo
+  # a density function fx (f(x))
+  # it assumes f(x) can take any value from -Inf to Inf
   #
-  ############# output #################
-  # todo
+  ############# output (TRUE/FALSE + console log) #################
+  # TRUE if valid, FALSE else
+  # prints a warning message to let you know this is an approximation,
+  # you may need to check by hand 
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # fx1 <- function(x){
+  #   # x/2 if x between 0 and 2, 0 otherwise
   #
+  #   case_when(
+  #     x >= 0 & x <= 2 ~ x/2,
+  #     x < 0 | x > 2 ~ 0
+  #   )
+  # }
+  #
+  # fx2 <- function(x){
+  #   # always return 1, its area will be infinite
+  #
+  #   case_when(
+  #     TRUE ~ 1
+  #   )
+  # }
+  #
+  # fx3 <- function(x){
+  #   # -1 at 0 
+  #   #  2 at 1 
+  #   #  0 otherwise
+  #   # its total area is 1, but has negative values in its domain
+  #
+  #   case_when(
+  #     x = 0 ~ -1,
+  #     x = 1 ~ 2,
+  #     TRUE ~ 0
+  #   )
+  # }
+  # 
+  # t5c_verify_density_function(fx1) # TRUE + a false positive warining
+  # t5c_verify_density_function(fx2) # FALSE + a warning in console
+  # t5c_verify_density_function(fx3) # FALSE + a warning in console
   
+  # 1. Check for negative values across a dense grid (including exact integers like 0 and 1)
+  test_grid <- unique(c(
+    seq(-100, 100, by = 0.01),
+    seq(-1e4, 1e4, length.out = 10000),
+    -10000:10000
+  ))
+  
+  vals <- tryCatch(fx(test_grid), error = function(e) NULL)
+  
+  if (is.null(vals) || any(is.na(vals)) || any(is.nan(vals))) {
+    warning("Invalid density function: produced NA, NaN, or failed to evaluate over the domain.")
+    return(FALSE)
+  }
+  
+  if (any(vals < 0)) {
+    warning("Invalid density function: contains negative values in its domain.")
+    return(FALSE)
+  }
+  
+  # 2. Check if the integral from -Inf to Inf equals 1
+  integral_res <- tryCatch(
+    integrate(fx, lower = -Inf, upper = Inf, subdivisions = 1000L),
+    error = function(e) NULL
+  )
+  
+  if (is.null(integral_res)) {
+    warning("Invalid density function: integral from -Inf to Inf failed to converge or is infinite.")
+    return(FALSE)
+  }
+  
+  if (!isTRUE(all.equal(integral_res$value, 1, tolerance = 1e-4))) {
+    warning(sprintf("Invalid density function: total area is %.4f instead of 1.", integral_res$value))
+    return(FALSE)
+  }
+  
+  warning("The density fuction seems correct, still theres the possibility its a false positive, check for spikes and negative spikes that may be tricking this function")
+  return(TRUE)
 }
 
 ##### +++++++++++ ##############################################################
