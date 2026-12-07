@@ -599,6 +599,38 @@ t5c_density_function_mode <- function(fx, search_interval = c(NULL, NULL)){
   optimize(fx, interval = search_interval, maximum = TRUE)$maximum
 }
 
+
+##### +++++++++++ ##############################################################
+
+t5c_distribution_function_quantile <- function(Fx, p, search_interval = c(NULL, NULL)){
+  ############# description ############ 
+  # finds a quantile (or percentile) of a cumulative distribution function
+  # 
+  # A quantile for probability p is the value x where the cumulative probability 
+  # equals p: F(x) = p (e.g., p = 0.5 is the median, p = 0.25 is Q1, p = 0.75 is Q3)
+  #
+  # To find it, you must solve the equation F(x) - p = 0 or F(x) = p
+  #
+  ############# input ##################
+  # Fx: cumulative distribution function Fx (F(x))
+  # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.3333)
+  # search_interval: c(min, max), min and max are numbers 
+  #                  range in which you suspect the quantile may be, the function's Fx input domain works right
+  #
+  ############# output (number) #################
+  # returns the x value corresponding to the p-th quantile
+  #
+  ############# usage ##################
+  # this is an R approximation using root finding, accurate if search_interval covers the support
+  #
+  if (p < 0 || p > 1) {
+    stop("Probability 'p' must be between 0 and 1.")
+  }
+  
+  uniroot(function(x) Fx(x) - p, interval = search_interval, extendInt = "yes")$root
+}
+
+
 ##### +++++++++++ ##############################################################
 t5c_distribution_function_median <- function(Fx){
   ############# description ############ 
