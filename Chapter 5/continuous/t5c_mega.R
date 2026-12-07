@@ -953,7 +953,7 @@ t5c_get_STANDARD_normal_distribution_density_function <- function(){
   t5c_get_normal_distribution_density_function(0,1)
 }
 
-t5c_get_normal_distribution_distribution_function <- function(from_a, to_b){
+t5c_get_normal_distribution_distribution_function <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -973,7 +973,7 @@ t5c_get_normal_distribution_distribution_function <- function(from_a, to_b){
 }
 
 
-t5c_normal_distribution_mean <- function(a,b){
+t5c_normal_distribution_mean <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -993,7 +993,7 @@ t5c_normal_distribution_mean <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_expected_value <- function(a,b){
+t5c_normal_distribution_expected_value <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1013,7 +1013,7 @@ t5c_normal_distribution_expected_value <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_standard_deviation <- function(a,b){
+t5c_normal_distribution_standard_deviation <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1033,7 +1033,7 @@ t5c_normal_distribution_standard_deviation <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_variance <- function(a,b){
+t5c_normal_distribution_variance <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1053,7 +1053,7 @@ t5c_normal_distribution_variance <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_mode <- function(a,b){
+t5c_normal_distribution_mode <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1073,7 +1073,7 @@ t5c_normal_distribution_mode <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_quantile <- function(a,b){
+t5c_normal_distribution_quantile <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1093,7 +1093,7 @@ t5c_normal_distribution_quantile <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_median <- function(a,b){
+t5c_normal_distribution_median <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1113,7 +1113,7 @@ t5c_normal_distribution_median <- function(a,b){
   # todo
 }
 
-t5c_normal_distribution_IQR <- function(a,b){
+t5c_normal_distribution_IQR <- function(mu, sigma){
   ############# description ############ 
   # todo
   #
@@ -1132,6 +1132,640 @@ t5c_normal_distribution_IQR <- function(a,b){
   
   # todo
 }
+
+##### +++++ CHI SQUARE DISTRIBUTION +++++ ##############################################################
+
+t5c_get_chi_distribution_density_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+t5c_get_chi_distribution_distribution_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+
+t5c_chi_distribution_mean <- function(a,b){
+  ############# description ############ 
+  # mean (mu) = (a + b)/2
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_expected_value <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_standard_deviation <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_variance <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_mode <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_quantile <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_median <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_chi_distribution_IQR <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+##### +++++ STUDENT'S T-DISTRIBUTION +++++ ##############################################################
+
+t5c_get_studentst_distribution_density_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+t5c_get_studentst_distribution_distribution_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+
+t5c_studentst_distribution_mean <- function(a,b){
+  ############# description ############ 
+  # mean (mu) = (a + b)/2
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_expected_value <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_standard_deviation <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_variance <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_mode <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_quantile <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_median <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_studentst_distribution_IQR <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+##### +++++ FISHER-SNEDECOR F-DISTRIBUTION +++++ ##############################################################
+
+t5c_get_fisherf_distribution_density_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+t5c_get_fisherf_distribution_distribution_function <- function(from_a, to_b){
+  ############# description ############ 
+  # function that generates a when_case density function for a continuous density distribution
+  # f(x) = 1/(b − a) for all x in [a, b]
+  #
+  # properties:
+  # mean (mu) = (a + b)/2
+  # sigma^2 = (b − a)^2 /12
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+}
+
+
+t5c_fisherf_distribution_mean <- function(a,b){
+  ############# description ############ 
+  # mean (mu) = (a + b)/2
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_expected_value <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_standard_deviation <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_variance <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_mode <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_quantile <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_median <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
+t5c_fisherf_distribution_IQR <- function(a,b){
+  ############# description ############ 
+  # todo
+  #
+  ############# input ##################
+  # todo
+  #
+  ############# output #################
+  # todo
+  #
+  ############# usage ##################
+  # todo
+  #
+  ############# notes ############
+  # todo
+  #
+  
+  # todo
+}
+
 
 ##### +++++++++++ ##############################################################
 
@@ -1200,7 +1834,3 @@ t5c_ <- function(){
   #
   
 }
-
-# todo: add chi square Distribution
-# todo: add student's T-Distribution
-# todo: add Fisher-Snedecor F-Distribution
