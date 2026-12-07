@@ -1467,213 +1467,252 @@ t5c_chi_distribution_IQR <- function(df){
 
 ##### +++++ STUDENT'S T-DISTRIBUTION +++++ ##############################################################
 
-t5c_get_studentst_distribution_density_function <- function(from_a, to_b){
+t5c_get_studentst_distribution_density_function <- function(df){
   ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
+  # function that generates a density function for a Student's t-distribution T ~ t(nu)
+  # 
+  # properties:
+  # mean (mu) = 0 for df > 1 (undefined otherwise)
+  # median (Me) = mode (Mo) = 0 for all df > 0
+  # variance (sigma^2) = df / (df - 2) for df > 2 (Inf for 1 < df <= 2, undefined for df <= 1)
+  #
+  ############# input ##################
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  #
+  ############# output (function) #################
+  # a density function fx (f(x))
+  #
+  ############# usage ##################
+  #
+  # fx <- t5c_get_studentst_distribution_density_function(df = 5)
+  # fx(0) # 0.3796067
+  # fx(1) # 0.2196798
+  #
+  
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  function(x){
+    stats::dt(x, df = df)
+  }
+}
+
+t5c_get_studentst_distribution_distribution_function <- function(df){
+  ############# description ############ 
+  # function that generates a cumulative distribution function (CDF) for a Student's t-distribution
+  # F(x) = P(T <= x) for all x in (-Inf, Inf)
   #
   # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
+  # mean (mu) = 0 for df > 1
+  # median (Me) = mode (Mo) = 0
+  # variance (sigma^2) = df / (df - 2) for df > 2
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
-  #
-  ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
-  
-}
-
-t5c_get_studentst_distribution_distribution_function <- function(from_a, to_b){
-  ############# description ############ 
-  # function that generates a when_case density function for a continuous density distribution
-  # f(x) = 1/(b − a) for all x in [a, b]
-  #
-  # properties:
-  # mean (mu) = (a + b)/2
-  # sigma^2 = (b − a)^2 /12
-  #
-  ############# input ##################
-  # todo
-  #
-  ############# output #################
-  # todo
+  ############# output (function) #################
+  # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
-  # todo
   #
-  ############# notes ############
-  # todo
+  # Fx <- t5c_get_studentst_distribution_distribution_function(df = 5)
+  # Fx(0)    # 0.5
+  # Fx(2.015) # 0.9499944
   #
   
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  function(x){
+    stats::pt(x, df = df)
+  }
 }
 
 
-t5c_studentst_distribution_mean <- function(a,b){
+t5c_studentst_distribution_mean <- function(df){
   ############# description ############ 
-  # mean (mu) = (a + b)/2
+  # function for obtaining the mean of a Student's t-distribution
+  # mean (mu) = Expected value E(X) = 0 for df > 1, undefined (NaN) for df <= 1
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number or NaN + message) #################
+  # its mean (0) if df > 1, or NaN with a message if df <= 1
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_studentst_distribution_mean(df = 5) # 0
+  # t5c_studentst_distribution_mean(df = 1) # NaN (Cauchy distribution)
   #
   ############# notes ############
-  # todo
+  # For df = 1 (standard Cauchy distribution), the mean does not exist
   #
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
   
-  # todo
+  if (df <= 1) {
+    message("Mean is undefined (NaN) for df <= 1.")
+    return(NaN)
+  }
+  
+  0
 }
 
-t5c_studentst_distribution_expected_value <- function(a,b){
+t5c_studentst_distribution_expected_value <- function(df){
   ############# description ############ 
-  # todo
+  # function for obtaining the expected value of a Student's t-distribution
+  # Expected value E(X) = mean (mu) = 0 for df > 1, undefined (NaN) for df <= 1
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number or NaN + message) #################
+  # its expected value E(X)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
+  # t5c_studentst_distribution_expected_value(df = 5) # 0
   
-  # todo
+  t5c_studentst_distribution_mean(df)
 }
 
-t5c_studentst_distribution_standard_deviation <- function(a,b){
+t5c_studentst_distribution_variance <- function(df){
   ############# description ############ 
-  # todo
+  # function for obtaining the variance of a Student's t-distribution
+  # sigma^2 = Var(X) = df / (df - 2) for df > 2
+  # For 1 < df <= 2, variance is Inf; for df <= 1, variance is undefined (NaN)
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number, Inf, or NaN + message) #################
+  # its variance Var(X)
   #
   ############# usage ##################
-  # todo
+  # t5c_studentst_distribution_variance(df = 4) # 2
+  # t5c_studentst_distribution_variance(df = 2) # Inf
+  # t5c_studentst_distribution_variance(df = 1) # NaN
   #
   ############# notes ############
-  # todo
-  #
+  # exact analytical piecewise definition based on degrees of freedom
   
-  # todo
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  if (df <= 1) {
+    message("Variance is undefined (NaN) for df <= 1.")
+    return(NaN)
+  }
+  
+  if (df <= 2) {
+    message("Variance is infinite (Inf) for 1 < df <= 2.")
+    return(Inf)
+  }
+  
+  df / (df - 2)
 }
 
-t5c_studentst_distribution_variance <- function(a,b){
+t5c_studentst_distribution_standard_deviation <- function(df){
   ############# description ############ 
-  # todo
+  # function for obtaining the standard deviation of a Student's t-distribution
+  # sigma = +sqrt(sigma^2) = sqrt(df / (df - 2)) for df > 2
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number, Inf, or NaN + message) #################
+  # its standard deviation (sigma)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_studentst_distribution_standard_deviation(df = 4) # 1.414214
   #
   
-  # todo
+  sqrt(t5c_studentst_distribution_variance(df))
 }
 
-t5c_studentst_distribution_mode <- function(a,b){
+t5c_studentst_distribution_mode <- function(df){
   ############# description ############ 
-  # todo
+  # finds the mode of a Student's t-distribution
+  # Because the t-distribution is unimodal and symmetric around 0 for all df > 0,
+  # Mode (Mo) = Median (Me) = 0
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the unique mode (0)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
+  # t5c_studentst_distribution_mode(df = 5) # 0
+  # t5c_studentst_distribution_mode(df = 1) # 0
+  # 
   
-  # todo
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  0
 }
 
-t5c_studentst_distribution_quantile <- function(a,b){
+t5c_studentst_distribution_quantile <- function(df, p){
   ############# description ############ 
-  # todo
+  # finds a quantile (or percentile) of a Student's t-distribution
+  # Solves F(x) = p using the inverse CDF (qt)
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_studentst_distribution_quantile(df = 5, p = 0.975) # 2.570582
   #
   
-  # todo
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
+  
+  stats::qt(p, df = df)
 }
 
-t5c_studentst_distribution_median <- function(a,b){
+t5c_studentst_distribution_median <- function(df){
   ############# description ############ 
-  # todo
+  # finds the median (Me) of a Student's t-distribution
+  # Because the distribution is symmetric around 0 for all df > 0,
+  # Median (Me) = Mode (Mo) = quantile 0.5 = 0
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the median (0)
   #
   ############# usage ##################
-  # todo
+  #
+  # t5c_studentst_distribution_median(df = 5) # 0
   #
   ############# notes ############
-  # todo
+  # Exists and equals 0 for all df > 0, even when df <= 1 (where mean is undefined)
   #
   
-  # todo
+  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  
+  0
 }
 
-t5c_studentst_distribution_IQR <- function(a,b){
+t5c_studentst_distribution_IQR <- function(df){
   ############# description ############ 
-  # todo
+  # finds the interquartile range (IQR or Rc) of a Student's t-distribution
+  # IQR = Q3 - Q1
   #
   ############# input ##################
-  # todo
+  # df: degrees of freedom (nu), strictly positive number (df > 0)
   #
-  ############# output #################
-  # todo
+  ############# output (number) #################
+  # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
+  # t5c_studentst_distribution_IQR(df = 5) # 1.453388
   #
   
-  # todo
+  q1 <- t5c_studentst_distribution_quantile(df, p = 0.25)
+  q3 <- t5c_studentst_distribution_quantile(df, p = 0.75)
+  q3 - q1
 }
 
 ##### +++++ FISHER-SNEDECOR F-DISTRIBUTION +++++ ##############################################################
