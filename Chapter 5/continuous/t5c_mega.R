@@ -1,23 +1,97 @@
 ##### terms #####
-### Cumulative Distribution function F(x) (CDF)
-# todo
-### Density function f(x) (PDF)
-# todo
-# Cannot have negatives values in its range (doesn't exist x such that f(x)<0) (doesn't produce negative output values)
-# todo
-# 
+### Cumulative Distribution Function F(x) (CDF)
+# Gives the total probability that a random variable X is less than or equal to x: F(x) = P(X <= x)
+# Starts at 0 (far left) and accumulates up to 1 (far right)
+# Never goes down as x increases (always stays flat or rises)
+
+### Density Function f(x) (PDF)
+# Describes the relative likelihood (density) of a continuous variable taking on a value near x (the height of the curve)
+# Cannot have negative values in its range (doesn't exist x such that f(x) < 0)
+# The total area under the entire curve must equal 1
+# Probability is found by measuring the area under the curve between two points, not by reading the y-value directly (that's why f(x) can be greater than 1)
+
 ### How to derivate in R easily
-# todo
+# expr <- expression(cos(x^2) - 5*x +3)
+# D(expr, "x")
+# Output: -(sin(x^2) * (2 * x) + 5)
 # 
+# Just in case you want to (simbollically) derivate using R 
+
 ### How to integrate
-# todo
+# R cannot find symbolic integrations by itself
+# It is your turn to integrate by hand!
 # 
-### How to integrate a case-when function by hand
-# todo
+# Basic & Power Rules (where C is the constant of integration):
+# ∫ 0 dx = C
+# ∫ k dx = k * x + C
+# ∫ x^p dx = (x^(p + 1)) / (p + 1) + C          (for p != -1)
+# ∫ u^p * u' dx = (u^(p + 1)) / (p + 1) + C     (for p != -1)
+# ∫ (1 / x) dx = ln(|x|) + C
+# ∫ (u' / u) dx = ln(|u|) + C
 # 
-### How to derivate a case-when function by hand (you may use R to help you)
-# todo
+# Exponential & Logarithmic Rules:
+# ∫ e^x dx = e^x + C
+# ∫ e^u * u' dx = e^u + C
+# ∫ a^u * u' dx = (a^u / ln(a)) + C             (for a > 0, a != 1)
+# ∫ ln(x) dx = x * ln(x) - x + C
+# 
+# Trigonometric Rules:
+# ∫ sin(u) * u' dx = -cos(u) + C
+# ∫ cos(u) * u' dx = sin(u) + C
+# ∫ tan(u) * u' dx = -ln(|cos(u)|) + C = ln(|sec(u)|) + C
+# ∫ cot(u) * u' dx = ln(|sin(u)|) + C
+# ∫ sec(u) * u' dx = ln(|sec(u) + tan(u)|) + C
+# ∫ csc(u) * u' dx = -ln(|csc(u) + cot(u)|) + C
+# ∫ sec^2(u) * u' dx = tan(u) + C
+# ∫ csc^2(u) * u' dx = -cot(u) + C
+# ∫ sec(u) * tan(u) * u' dx = sec(u) + C
+# ∫ csc(u) * cot(u) * u' dx = -csc(u) + C
+# 
+# Inverse Trigonometric Forms (where a is a positive constant):
+# ∫ u' / sqrt(a^2 - u^2) dx = arcsin(u / a) + C
+# ∫ u' / (a^2 + u^2) dx = (1 / a) * arctan(u / a) + C
+# ∫ u' / (u * sqrt(u^2 - a^2)) dx = (1 / a) * arcsec(|u| / a) + C
+# 
+# General Properties & Techniques:
+# ∫ k * f(x) dx = k * ∫ f(x) dx                  (Constant multiple)
+# ∫ [f(x) + g(x)] dx = ∫ f(x) dx + ∫ g(x) dx     (Sum/Difference)
+# ∫ u dv = u * v - ∫ v du                        (Integration by parts)
+
+### How to integrate a case-when function by hand (this is just in case)
 #
+# Given:  f(x) = { f1(x)   if x < c
+#                { f2(x)   if x >= c
+#
+# Visual split on the number line:
+#   -------[ ∫ f1(x) dx ]-------( c )-------[ ∫ f2(x) dx ]-------> x
+#
+# 1. Definite integral (from a to b, where a < c < b):
+#    Split at the boundary c and add the areas:
+#    ∫[a to b] f(x) dx  =  ∫[a to c] f1(x) dx  +  ∫[c to b] f2(x) dx
+#
+# 2. Indefinite integral (continuous antiderivative F(x)):
+#    F(x) = { F1(x) + C1   if x < c
+#           { F2(x) + C2   if x >= c   (choose C2 so F1(c) + C1 = F2(c) + C2)
+
+
+### How to derivate a case-when function by hand (you may use R to help you) (this is just in case)
+#
+# Visual check at boundary c:
+#   f1'(x)  --->  [ Left slope == Right slope? ]  <---  f2'(x)
+#
+# 1. Differentiate each piece separately (using D() in R):
+# f1 <- expression(x^2)
+# f2 <- expression(2*x - 1)
+#
+# df1 <- D(f1, "x")   # 2 * x
+# df2 <- D(f2, "x")   # 2
+#
+# 2. Check the boundary x = c (here c = 1):
+#    a) Continuous at c?   eval(f1, list(x=1)) == eval(f2, list(x=1))  -> 1 == 1 (Yes)
+#    b) Slopes match at c? eval(df1, list(x=1)) == eval(df2, list(x=1)) -> 2 == 2 (Yes)
+#       * If both match: f'(c) = 2
+#       * If either fails: f'(c) is undefined (open circle at x = c)
+
 
 
 
@@ -846,8 +920,9 @@ t5c_get_uniform_distribution_density_function <- function(from_a, to_b){
   # sigma^2 = (b - a)^2 / 12
   #
   ############# input ##################
-  # todo
-  #
+  # from_a: lower bound number (a)
+  # to_b: upper bound number (b)
+  # 
   ############# output (case_when function) #################
   # a case_when density function fx (f(x))
   #
@@ -1130,9 +1205,12 @@ t5c_get_normal_distribution_density_function <- function(mu, sigma){
   # fx(1) # 0.2419707
   #
   ############# notes ############
-  # you may also use base R stats::dnorm
-  # todo: add example
-  #
+  # you may also use base R stats::dnorm(x, mean = mu, sd = sigma)
+  # (example doing the same as the usage section)
+  # dnorm(0, mean = 0, sd = 1) # 0.3989423
+  # dnorm(1, mean = 0, sd = 1) # 0.2419707
+  
+  
   if (sigma <= 0) stop("sigma must be strictly greater than 0.")
   function(x){
     (1 / (sigma * sqrt(2 * pi))) * exp(-0.5 * ((x - mu) / sigma)^2)
