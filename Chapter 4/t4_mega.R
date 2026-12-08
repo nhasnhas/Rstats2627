@@ -1,3 +1,11 @@
+t4_n_of_repetitions_till_P_greatest_than_n <- function(P_success, n){
+  P_fail <- 1-P_success
+  
+  return(
+    log(n, P_fail) # this comes from ummm solving for k: 1 - P_failˆk > n
+  )
+}
+
 # ==============================================================================
 # 1. DSL (Domain Specific Language)
 # ==============================================================================
