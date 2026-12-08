@@ -94,8 +94,6 @@ t5c_density_function_mean <- function(fx){
   # t5c_density_function_mean(fx) # 1.333333
   #
   
-  # todo: include normal/uniform distribution formulas?
-  
   func <- function(x_tmp){
     x_tmp * fx(x_tmp)
   }
@@ -131,8 +129,6 @@ t5c_density_function_expected_value <- function(fx){
   # t5c_density_function_expected_value(fx) # 1.333333
   #
   
-  # todo: include normal/uniform distribution formulas?
-  
   t5c_density_function_mean(fx)
 }
 
@@ -163,8 +159,6 @@ t5c_density_function_variance <- function(fx){
   #
   # t5c_density_function_variance(fx) # 0.2222222
   #
-  
-  # todo: include normal/uniform distribution formulas?
   
   func <- function(x_tmp){
     x_tmp^2 * fx(x_tmp)
@@ -2116,49 +2110,174 @@ t5c_fisherf_distribution_IQR <- function(m, n){
 
 #### todo: decide what to do with standarization, page 27 ####
 
-##### +++++ APROXIMATIONS +++++ ##############################################################
-t5c_aproximate_binomial_distribution_to_normal_distribution <- function(){
+##### +++++ APPROXIMATIONS +++++ ##############################################################
+
+t5c_aproximate_binomial_distribution_to_normal_distribution <- function(n, p, type = "density"){
   ############# description ############ 
-  # todo
+  # approximates a discrete Binomial distribution X ~ Bin(n, p)
+  # with a continuous Normal distribution Y ~ N(mu = n * p, sigma = sqrt(n * p * (1 - p)))
+  #
+  # Rule of thumb (validity check):
+  # Approximation is generally accurate when n * p >= 5 and n * (1 - p) >= 5
+  # (some textbooks also check n >= 30 or n * p * (1 - p) >= 5; warns if not met)
+  #
+  # IMPORTANT — Continuity Correction (discrete X -> continuous Y):
+  # When computing probabilities with t5c_complete_Fx_P_a_x_b_eq_c(Fx, ...),
+  # you MUST adjust integer bounds by +-0.5 before querying the continuous CDF Fx:
+  #   P(X = a)      -> P(a - 0.5 <= Y <= a + 0.5)
+  #   P(a < X < b)  -> P(a + 0.5 <= Y <= b - 0.5)
+  #   P(a <= X <= b)-> P(a - 0.5 <= Y <= b + 0.5)
+  #   P(a < X <= b) -> P(a + 0.5 <= Y <= b + 0.5)
+  #   P(a <= X < b) -> P(a - 0.5 <= Y <= b - 0.5)
+  #   P(X <= b)     -> P(Y <= b + 0.5)
+  #   P(X < b)      -> P(Y <= b - 0.5)
+  #   P(X >= a)     -> P(Y >= a - 0.5)
+  #   P(X > a)      -> P(Y >= a + 0.5)
   #
   ############# input ##################
-  # todo
+  # n: number of independent trials (positive integer, n >= 1)
+  # p: probability of success on each trial (0 < p < 1)
+  # type: "density" to return PDF fx (default), or "distribution" to return CDF Fx
+  #       (set type = "distribution" when passing directly into t5c_complete_Fx_P_a_x_b_eq_c)
   #
-  ############# output #################
-  # todo
+  ############# output (function + console reminder) #################
+  # prints approximation parameters and continuity correction reminder to console,
+  # and returns the approximated Normal PDF fx or CDF Fx
   #
   ############# usage ##################
-  # todo
+  #
+  # # Example: X ~ Binomial(n = 100, p = 0.4), approximate P(35 <= X <= 45)
+  # Fx <- t5c_aproximate_binomial_distribution_to_normal_distribution(n = 100, p = 0.4, type = "distribution")
+  #
+  # # Apply continuity correction: P(35 <= X <= 45) -> P(34.5 <= Y <= 45.5)
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 34.5, op1 = "<=", op2 = "<=", b = 45.5)
+  #
+  # # Example: approximate P(X = 40) -> P(39.5 <= Y <= 40.5)
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 39.5, op1 = "<=", op2 = "<=", b = 40.5)
   #
   ############# notes ############
-  # todo
+  # Keep in mind t5c_complete_Fx_P_a_x_b_eq_c expects a CDF (Fx), not a PDF (fx).
   #
- 
+  type <- match.arg(type)
   
-  #todo: REMEMBER THE CONTINUITY CORRECTION PAGE 31!! 
+  if (n <= 0 || n %% 1 != 0) stop("'n' must be a positive integer.")
+  if (p <= 0 || p >= 1) stop("'p' must be strictly between 0 and 1 (0 < p < 1).")
+  
+  mu <- n * p
+  sigma <- sqrt(n * p * (1 - p))
+  
+  if (n * p < 5 || n * (1 - p) < 5) {
+    warning(sprintf(
+      "Binomial-to-Normal approximation may be inaccurate: n*p = %.2f and n*(1-p) = %.2f (both should typically be >= 5).",
+      n * p, n * (1 - p)
+    ))
+  }
+  
+  message(sprintf(
+    paste0(
+      "Approximating Bin(n = %d, p = %.4f) -> Normal(mu = %.4f, sigma = %.4f)\n",
+      "REMINDER (Continuity Correction for t5c_complete_Fx_P_a_x_b_eq_c):\n",
+      "  P(X = a)       -> P(a - 0.5 <= Y <= a + 0.5)\n",
+      "  P(a < X < b)   -> P(a + 0.5 <= Y <= b - 0.5)\n",
+      "  P(a <= X <= b) -> P(a - 0.5 <= Y <= b + 0.5)\n",
+      "  P(a < X <= b)  -> P(a + 0.5 <= Y <= b + 0.5)\n",
+      "  P(a <= X < b)  -> P(a - 0.5 <= Y <= b - 0.5)\n",
+      "  P(X <= b)      -> P(Y <= b + 0.5)   |   P(X < b) -> P(Y <= b - 0.5)\n",
+      "  P(X >= a)      -> P(Y >= a - 0.5)   |   P(X > a) -> P(Y >= a + 0.5)"
+    ),
+    n, p, mu, sigma
+  ))
+  
+  if (type == "distribution") {
+    return(t5c_get_normal_distribution_distribution_function(mu = mu, sigma = sigma))
+  }
+  
+  t5c_get_normal_distribution_density_function(mu = mu, sigma = sigma)
 }
 
+
 ##### +++++++++++ ##############################################################
-t5c_aproximate_binomial_distribution_to_normal_distribution <- function(){
+
+t5c_aproximate_poisson_distribution_to_normal_distribution <- function(lambda, type = "density"){
   ############# description ############ 
-  # todo
+  # approximates a discrete Poisson distribution X ~ Pois(lambda)
+  # with a continuous Normal distribution Y ~ N(mu = lambda, sigma = sqrt(lambda))
+  #
+  # Rule of thumb (validity check):
+  # Approximation is generally accurate when lambda >= 10 (or lambda > 10; warns if lambda < 10)
+  #
+  # IMPORTANT — Continuity Correction (discrete X -> continuous Y):
+  # When computing probabilities with t5c_complete_Fx_P_a_x_b_eq_c(Fx, ...),
+  # you MUST adjust integer bounds by +-0.5 before querying the continuous CDF Fx:
+  #   P(X = a)      -> P(a - 0.5 <= Y <= a + 0.5)
+  #   P(a < X < b)  -> P(a + 0.5 <= Y <= b - 0.5)
+  #   P(a <= X <= b)-> P(a - 0.5 <= Y <= b + 0.5)
+  #   P(a < X <= b) -> P(a + 0.5 <= Y <= b + 0.5)
+  #   P(a <= X < b) -> P(a - 0.5 <= Y <= b - 0.5)
+  #   P(X <= b)     -> P(Y <= b + 0.5)
+  #   P(X < b)      -> P(Y <= b - 0.5)
+  #   P(X >= a)     -> P(Y >= a - 0.5)
+  #   P(X > a)      -> P(Y >= a + 0.5)
   #
   ############# input ##################
-  # todo
+  # lambda: rate / mean parameter of the Poisson distribution (strictly positive number, lambda > 0)
+  # type: "density" to return PDF fx (default), or "distribution" to return CDF Fx
+  #       (set type = "distribution" when passing directly into t5c_complete_Fx_P_a_x_b_eq_c)
   #
-  ############# output #################
-  # todo
+  ############# output (function + console reminder) #################
+  # prints approximation parameters and continuity correction reminder to console,
+  # and returns the approximated Normal PDF fx or CDF Fx
   #
   ############# usage ##################
-  # todo
+  #
+  # # Example: X ~ Pois(lambda = 25), approximate P(20 <= X <= 30)
+  # Fx <- t5c_aproximate_poisson_distribution_to_normal_distribution(lambda = 25, type = "distribution")
+  #
+  # # Apply continuity correction: P(20 <= X <= 30) -> P(19.5 <= Y <= 30.5)
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 19.5, op1 = "<=", op2 = "<=", b = 30.5)
+  #
+  # # Example: approximate P(X > 28) -> P(Y >= 28.5)
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op2 = ">=", b = 28.5)
   #
   ############# notes ############
-  # todo
+  # Keep in mind t5c_complete_Fx_P_a_x_b_eq_c expects a CDF (Fx), not a PDF (fx).
   #
+  type <- match.arg(type)
   
+  if (lambda <= 0) stop("'lambda' must be strictly greater than 0.")
   
-  #todo: REMEMBER THE CONTINUITY CORRECTION PAGE 31!! 
+  mu <- lambda
+  sigma <- sqrt(lambda)
+  
+  if (lambda < 10) {
+    warning(sprintf(
+      "Poisson-to-Normal approximation may be inaccurate: lambda = %.2f (typically requires lambda >= 10).",
+      lambda
+    ))
+  }
+  
+  message(sprintf(
+    paste0(
+      "Approximating Pois(lambda = %.4f) -> Normal(mu = %.4f, sigma = %.4f)\n",
+      "REMINDER (Continuity Correction for t5c_complete_Fx_P_a_x_b_eq_c):\n",
+      "  P(X = a)       -> P(a - 0.5 <= Y <= a + 0.5)\n",
+      "  P(a < X < b)   -> P(a + 0.5 <= Y <= b - 0.5)\n",
+      "  P(a <= X <= b) -> P(a - 0.5 <= Y <= b + 0.5)\n",
+      "  P(a < X <= b)  -> P(a + 0.5 <= Y <= b + 0.5)\n",
+      "  P(a <= X < b)  -> P(a - 0.5 <= Y <= b - 0.5)\n",
+      "  P(X <= b)      -> P(Y <= b + 0.5)   |   P(X < b) -> P(Y <= b - 0.5)\n",
+      "  P(X >= a)      -> P(Y >= a - 0.5)   |   P(X > a) -> P(Y >= a + 0.5)"
+    ),
+    lambda, mu, sigma
+  ))
+  
+  if (type == "distribution") {
+    return(t5c_get_normal_distribution_distribution_function(mu = mu, sigma = sigma))
+  }
+  
+  t5c_get_normal_distribution_density_function(mu = mu, sigma = sigma)
 }
+
 
 ##### +++++++++++ ##############################################################
 t5c_ <- function(){
