@@ -333,6 +333,101 @@ t5c_complete_Fx_P_a_x_b_eq_c <- function(Fx, a = NULL, op1 = NULL, op2 = NULL, b
 
 ##### +++++++++++ ##############################################################
 
+t5c_conditional_prob_Fx <- function(Fx, A, B){
+  ############# description ############ 
+  # calculates the conditional probability P(A | B) = P(A ∩ B) / P(B)
+  # for a continuous random variable using its cumulative distribution function F(x)
+  #
+  # Hand-calculation steps:
+  # 1. Represent event A as interval [a1, b1] and conditioning event B as [a2, b2]
+  #    (use -Inf or Inf for unbounded tails, e.g., X <= b is (-Inf, b])
+  # 2. Find the intersection interval: A ∩ B = [max(a1, a2), min(b1, b2)]
+  #    (if max(a1, a2) >= min(b1, b2), the intersection is empty and P(A ∩ B) = 0)
+  # 3. Compute interval probabilities via the CDF: P(low <= X <= high) = F(high) - F(low)
+  #    with boundary limits F(-Inf) = 0 and F(Inf) = 1
+  # 4. Divide numerator by denominator: P(A | B) = P(A ∩ B) / P(B) (requires P(B) > 0)
+  #
+  ############# input ##################
+  # Fx: cumulative distribution function F(x) (e.g., returned by t5c_get_*_distribution_function)
+  # A: numeric vector c(min, max) for target event A (use -Inf or Inf for open bounds)
+  # B: numeric vector c(min, max) for conditioning event B (use -Inf or Inf for open bounds)
+  #
+  ############# output (number + console log) #################
+  # prints the step-by-step breakdown P(A ∩ B) / P(B) to console and returns the numeric probability
+  #
+  ############# usage ##################
+  #
+  # Fx <- t5c_get_uniform_distribution_distribution_function(0, 10)
+  # 
+  # # P(X <= 4 | X >= 2)
+  # # A: (-Inf, 4]   -> c(-Inf, 4)
+  # # B: [2, +Inf)   -> c(2, Inf)
+  # t5c_conditional_prob_Fx(Fx, A = c(-Inf, 4), B = c(2, Inf)) # 0.25
+  #
+  # # P(2 <= X <= 8 | 5 < X)
+  # # Target event A:       2 <= X <= 8  -> [2, 8]    -> c(2, 8)
+  # # Conditioning event B: 5 <  X       -> (5, +Inf) -> c(5, Inf)
+  # # Intersection A ∩ B:   [max(2, 5), min(8, Inf)] = [5, 8]
+  # # Calculation:          P(5 <= X <= 8) / P(5 <= X <= Inf) = 0.3 / 0.5 = 0.6
+  # t5c_conditional_prob_Fx(Fx, A = c(2, 8), B = c(5, Inf)) # 0.6
+  #
+  # # P(3 < X | 2 <= X <= 8)
+  # # Target event A:       3 <  X       -> (3, +Inf) -> c(3, Inf)
+  # # Conditioning event B: 2 <= X <= 8  -> [2, 8]    -> c(2, 8)
+  # # Intersection A ∩ B:   [max(3, 2), min(Inf, 8)] = [3, 8]
+  # # Calculation:          P(3 <= X <= 8) / P(2 <= X <= 8) = 0.5 / 0.6 = 0.833333
+  # t5c_conditional_prob_Fx(Fx, A = c(3, Inf), B = c(2, 8)) # 0.8333333
+  #
+  #
+  ############# notes ############
+  # For continuous random variables, P(X < x) = P(X <= x) since P(X = x) = 0,
+  # so strict (<, >) and non-strict (<=, >=) inequalities produce identical results.
+  #
+  if (!is.function(Fx)) stop("'Fx' must be a cumulative distribution function.")
+  if (!is.numeric(A) || length(A) != 2 || any(is.na(A))) {
+    stop("'A' must be a numeric vector of length 2 without NAs: c(min, max).")
+  }
+  if (!is.numeric(B) || length(B) != 2 || any(is.na(B))) {
+    stop("'B' must be a numeric vector of length 2 without NAs: c(min, max).")
+  }
+  if (A[1] > A[2]) stop("Lower bound of 'A' cannot exceed its upper bound.")
+  if (B[1] > B[2]) stop("Lower bound of 'B' cannot exceed its upper bound.")
+  
+  # Helper function to safely evaluate P(low <= X <= high) = F(high) - F(low)
+  prob_interval <- function(low, high) {
+    if (low >= high) return(0)
+    f_high <- if (high == Inf) 1 else Fx(high)
+    f_low  <- if (low == -Inf) 0 else Fx(low)
+    f_high - f_low
+  }
+  
+  # 1. Compute denominator P(B)
+  p_B <- prob_interval(B[1], B[2])
+  if (p_B <= 0) {
+    stop("P(B) is 0: cannot condition on a zero-probability event.")
+  }
+  
+  # 2. Compute intersection A ∩ B and numerator P(A ∩ B)
+  inter_low  <- max(A[1], B[1])
+  inter_high <- min(A[2], B[2])
+  p_inter    <- prob_interval(inter_low, inter_high)
+  
+  # 3. Compute final conditional probability P(A | B)
+  res <- p_inter / p_B
+  
+  # Print calculation breakdown to console
+  message(sprintf(
+    "P(%s <= X <= %s | %s <= X <= %s) = P(%s <= X <= %s) / P(%s <= X <= %s) = %.6f / %.6f = %.6f",
+    A[1], A[2], B[1], B[2],
+    inter_low, inter_high,
+    B[1], B[2],
+    p_inter, p_B, res
+  ))
+  
+  return(res)
+}
+
+
 t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a = NULL, op1 = NULL, op2 = NULL, b = NULL, c = NULL,
                                          search_interval = c(NULL, NULL)){
   ############# description ############ 
