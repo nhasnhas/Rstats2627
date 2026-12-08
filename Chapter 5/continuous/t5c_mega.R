@@ -651,7 +651,7 @@ t5c_verify_density_function <- function(fx){
 }
 
 ##### +++++++++++ ##############################################################
-t5c_represent_case_when_function <- function(fx, interval = c(-50, 50)){
+t5c_represent_case_when_function <- function(function_to_plot, interval = c(-50, 50)){
   ############# description ############ 
   # function for generating the plot of a case when function fx,
   # you can input a density or distribution function,
@@ -660,19 +660,21 @@ t5c_represent_case_when_function <- function(fx, interval = c(-50, 50)){
   # plot, aka graph, drawing, diagram, representation, ...
   #
   ############# input ##################
-  # todo
+  # function_to_plot: the function you want to represent (long ugly name so it doesn't overlap with other names)
+  # interval: the range in which you want to represent it
   #
-  ############# output #################
-  # todo
+  ############# output (plot) #################
+  # it draws the plot
   #
   ############# usage ##################
-  # todo
+  # fx <- t5c_get_normal_distribution_density_function(1, 3)
+  # t5c_represent_case_when_function(fx, c(-10,10))
   #
   ############# notes ############
   # todo
   #
   
-  curve(fx(x), from = interval[1], to = interval[2], lwd = 2, col = "blue",
+  curve(function_to_plot(x), from = interval[1], to = interval[2], lwd = 2, col = "blue",
   main = "f(x) representation", xlab = "x", ylab = "f(x)")
   
 }
@@ -697,10 +699,20 @@ t5c_density_function_mode <- function(fx, search_interval = c(NULL, NULL)){
   # returns fx's (f(x)) mode
   #
   ############# usage ##################
-  # todo
+  #
+  # # Example with density function f(x) = 0.5 * x on [0, 2], 0 otherwise
+  # fx <- function(x){
+  #   dplyr::case_when(
+  #     x >= 0 & x <= 2 ~ 0.5 * x,
+  #     x < 0 | x > 2   ~ 0
+  #   )
+  # }
+  #
+  # t5c_density_function_mode(fx, search_interval = c(0, 2)) # ~2 (1.999959)
+  # t5c_density_function_mode(fx, search_interval = c(1, 3)) # 2
   # 
   ############# notes ##################
-  # this is an R aproximation, accurate if search_interval is correctly defined
+  # this is an R approximation, accurate if search_interval is correctly defined
   #
   
   optimize(fx, interval = search_interval, maximum = TRUE)$maximum
