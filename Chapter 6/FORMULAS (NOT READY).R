@@ -188,6 +188,18 @@ t6_intervals_for_diff_proportions <- function(p1_hat, p2_hat, n1, n2, alpha) {
   return(c((p1_hat - p2_hat) - err, (p1_hat - p2_hat) + err))
 }
 
+# -------------------------------------------------------------------------------------#
+# IS A CONFIDENCE INTERVAL BIASED?
+# -------------------------------------------------------------------------------------#
+# t6_reject_h0_ci: checks if a baseline/no-effect value (null_val) falls
+# outside a confidence interval [lower, upper].
+#   null_val: baseline value to test against (e.g., 0.5 for a fair coin,
+#             or 0 for no difference).
+# Returns TRUE if null_val is outside the interval (reject H0), else FALSE.
+t6_reject_h0_ci <- function(ci, null_val) {
+  return(null_val < ci[1] || null_val > ci[2])
+}
+
 
 #======================================================================================#
 #HYPOTHESIS TESTING - BY HAND vs. BUILT-IN R TESTS
