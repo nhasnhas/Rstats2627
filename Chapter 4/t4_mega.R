@@ -306,6 +306,7 @@ insert_cases <- function(initial_E = list(), event_level = 1) {
     }
   }
 
+  cat(dput(E))
   E
 }
 
