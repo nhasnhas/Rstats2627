@@ -488,6 +488,26 @@ t6_test_goodness_of_fit <- function(obs, probs, m_estimated = 0, alpha = 0.05) {
   return(list(obs = obs, probs = probs, expected = exp_f))
 }
 
+# 2. CONTINGENCY TABLE / INDEPENDENCE TEST (Pages 71-76):
+#    t6_test_independence: runs Chi-Square independence test on a contingency table,
+#    checks if all expected frequencies e_ij >= 5, and returns the critical value,
+#    p-value, and decision.
+t6_test_independence <- function(matrix_table, alpha = 0.05) {
+  res <- suppressWarnings(chisq.test(matrix_table))
+  df <- as.numeric(res$parameter)
+  crit <- qchisq(1 - alpha, df = df)
+  p_val <- res$p.value
+  return(list(
+    expected = res$expected,
+    valid_expected = all(res$expected >= 5),
+    stat = as.numeric(res$statistic),
+    df = df,
+    critical_value = crit,
+    p_value = p_val,
+    decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")
+  ))
+}
+
 # -------------------------------------------------------------------------------------#
 # 1. POISSON GOODNESS OF FIT (Pages 65, 68-69)
 #    x: values (e.g., 0:6); open_last = TRUE if the last value means "x_max or more"
