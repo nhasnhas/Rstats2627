@@ -296,6 +296,26 @@ t6_test_proportion <- function(p_hat, p0, n, alpha = 0.05, alternative = "two.si
 }
 
 # -------------------------------------------------------------------------------------#
+# HYPOTHESIS TESTING: PROPORTION p (Binomial / Exact)
+# -------------------------------------------------------------------------------------#
+# t6_hypothesis_testing_proportion_exact: exact hypothesis test for a proportion
+# p of B(n, p) alternative can be "greater" (p > p_0), "less" (p < p_0), or 
+# "two-sided" (p != p_0)
+t6_hypothesis_testing_proportion_exact <- function(k, n, p_0, alpha, 
+                                                   alternative = "greater") {
+  if (alternative == "greater") {
+    p_val <- 1 - pbinom(k - 1, size = n, prob = p_0)
+  } else if (alternative == "less") {
+    p_val <- pbinom(k, size = n, prob = p_0)
+  } else {
+    p_val <- binom.test(x = k, n = n, p = p_0, alternative = "two-sided")$p.value
+  }
+  
+  reject_h_0 <- (p_val < alpha)
+  return(list(p_value = p_val, reject_h0 = reject_h_0))
+}
+
+# -------------------------------------------------------------------------------------#
 # TEST FOR THE EQUALITY OF MEANS (mu1 = mu2) 
 # -------------------------------------------------------------------------------------#
 #   KNOWN VARIANCES:         Z = (x1 - x2) / sqrt(sigma1^2/n1 + sigma2^2/n2)
@@ -412,8 +432,6 @@ t6_test_goodness_of_fit <- function(obs, probs, m_estimated = 0, alpha = 0.05) {
 # 2. CONTINGENCY TABLE / INDEPENDENCE TEST (Pages 71-76):
 #    - Built-in R function (does everything automatically):
 #      res <- chisq.test(matrix_table)
-#      res$expected   # Verify all e_ij >= 5
-#      res$statistic  # Chi2 statistic
-#      res$p.value    # p-value
-# dont know what the last line is about
-#```[cite: 35, 36, 37, 38, 39, 40, 41, 44, 45, 50, 51, 52, 53, 59, 60, 74, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 98, 99, 102, 104]
+#      res$expected   # Expected counts (check that e_ij >= 5)
+#      res$statistic  # Chi-square test statistic
+#      res$p.value    # p-value (if <= alpha, reject H0 of independence)
