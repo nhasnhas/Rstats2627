@@ -464,6 +464,135 @@ t6_test_goodness_of_fit <- function(obs, probs, m_estimated = 0, alpha = 0.05) {
               decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
 }
 
+# Helper: merges adjacent classes so all expected frequencies >= 5
+.merge_low_expected <- function(obs, probs) {
+  probs <- probs / sum(probs)  # <-- Rescales probs so they always sum to 1
+  n <- sum(obs)
+  exp_f <- n * probs
+  
+  while (length(exp_f) > 1 && any(exp_f < 5)) {
+    idx <- tail(which(exp_f < 5), 1)
+    if (idx == length(exp_f)) {
+      obs[idx - 1]   <- obs[idx - 1] + obs[idx]
+      probs[idx - 1] <- probs[idx - 1] + probs[idx]
+      obs   <- obs[-idx]
+      probs <- probs[-idx]
+    } else {
+      obs[idx + 1]   <- obs[idx] + obs[idx + 1]
+      probs[idx + 1] <- probs[idx] + probs[idx + 1]
+      obs   <- obs[-idx]
+      probs <- probs[-idx]
+    }
+    exp_f <- n * probs
+  }
+  return(list(obs = obs, probs = probs, expected = exp_f))
+}
+
+# -------------------------------------------------------------------------------------#
+# 1. POISSON GOODNESS OF FIT (Pages 65, 68-69)
+#    x: values (e.g., 0:6); open_last = TRUE if the last value means "x_max or more"
+#    lambda: leave NULL to estimate from sample (m = 1), or pass a number if given (m = 0)
+# -------------------------------------------------------------------------------------#
+t6_fit_poisson <- function(x, obs, lambda = NULL, open_last = TRUE, alpha = 0.05) {
+  n <- sum(obs)
+  if (is.null(lambda)) {
+    lambda <- sum(x * obs) / n
+    m <- 1
+  } else {
+    m <- 0
+  }
+  
+  k_init <- length(x)
+  if (open_last) {
+    probs <- c(dpois(x[-k_init], lambda), 1 - ppois(x[k_init] - 1, lambda))
+  } else {
+    probs <- dpois(x, lambda)
+  }
+  
+  merged <- .merge_low_expected(obs, probs)
+  df     <- length(merged$obs) - m - 1
+  stat   <- sum((merged$obs - merged$expected)^2 / merged$expected)
+  crit   <- qchisq(1 - alpha, df = df)
+  p_val  <- 1 - pchisq(stat, df = df)
+  
+  return(list(lambda = lambda, df = df, obs_merged = merged$obs,
+              expected = round(merged$expected, 4), stat = stat,
+              critical_value = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# 2. BINOMIAL GOODNESS OF FIT (Page 65: B(N, p) with N known)
+#    x: successes (usually 0:N); N: number of trials
+#    p: leave NULL to estimate p_hat = mean(x)/N (m = 1), or pass a number if given (m = 0)
+# -------------------------------------------------------------------------------------#
+t6_fit_binomial <- function(x, obs, N, p = NULL, alpha = 0.05) {
+  n <- sum(obs)
+  if (is.null(p)) {
+    p <- sum(x * obs) / (n * N)
+    m <- 1
+  } else {
+    m <- 0
+  }
+  
+  probs  <- dbinom(x, size = N, prob = p)
+  merged <- .merge_low_expected(obs, probs)
+  df     <- length(merged$obs) - m - 1
+  stat   <- sum((merged$obs - merged$expected)^2 / merged$expected)
+  crit   <- qchisq(1 - alpha, df = df)
+  p_val  <- 1 - pchisq(stat, df = df)
+  
+  return(list(p_hat = p, df = df, obs_merged = merged$obs,
+              expected = round(merged$expected, 4), stat = stat,
+              critical_value = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
+# -------------------------------------------------------------------------------------#
+# 3. NORMAL GOODNESS OF FIT FOR GROUPED INTERVALS (Pages 65, 68, 70)
+#    breaks: interval endpoints (e.g., seq(0, 100, by = 10))
+#    mean, sd: leave NULL to estimate from interval midpoints (m = 2), or pass values (m = 0)
+#    open_tails: TRUE sets first interval to (-Inf, b2] and last to (b_k, +Inf) so probs sum to 1
+# -------------------------------------------------------------------------------------#
+t6_fit_normal <- function(x, obs, mean = NULL, sd = NULL, open_tails = TRUE, alpha = 0.05) {
+  n <- sum(obs)
+  m <- 0
+  
+  if (is.null(mean)) {
+    mean <- sum(x * obs) / n
+    m <- m + 1
+  }
+  if (is.null(sd)) {
+    # Sample quasi-standard deviation S
+    sd <- sqrt(sum(obs * (x - mean)^2) / (n - 1))
+    m <- m + 1
+  }
+  
+  # Reconstruct interval endpoints (breaks) halfway between adjacent x values
+  k <- length(x)
+  inner_breaks <- (x[-k] + x[-1]) / 2
+  left_bound   <- x[1] - (x[2] - x[1]) / 2
+  right_bound  <- x[k] + (x[k] - x[k - 1]) / 2
+  b <- c(left_bound, inner_breaks, right_bound)
+  
+  if (open_tails) {
+    b[1] <- -Inf
+    b[length(b)] <- Inf
+  }
+  
+  probs  <- diff(pnorm(b, mean = mean, sd = sd))
+  merged <- .merge_low_expected(obs, probs)
+  df     <- length(merged$obs) - m - 1
+  stat   <- sum((merged$obs - merged$expected)^2 / merged$expected)
+  crit   <- qchisq(1 - alpha, df = df)
+  p_val  <- 1 - pchisq(stat, df = df)
+  
+  return(list(mean = mean, sd = sd, df = df, obs_merged = merged$obs,
+              expected = round(merged$expected, 4), stat = stat,
+              critical_value = crit, p_value = p_val,
+              decision = ifelse(p_val <= alpha, "Reject H0", "Accept H0")))
+}
+
 # 2. CONTINGENCY TABLE / INDEPENDENCE TEST (Pages 71-76):
 #    - Built-in R function (does everything automatically):
 #      res <- chisq.test(matrix_table)
