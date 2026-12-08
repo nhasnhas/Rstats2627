@@ -2106,9 +2106,69 @@ t5c_fisherf_distribution_IQR <- function(m, n){
 }
 
 
-##### +++++++++++ ##############################################################
+##### +++++ STANDARDIZATION (Z-SCORE TRANSFORMATION) +++++ ##############################################################
 
-#### todo: decide what to do with standarization, page 27 ####
+t5c_standardize_normal_value <- function(x, mu, sigma){
+  ############# description ############ 
+  # standardizes a value x from a normal distribution X ~ N(mu, sigma)
+  # into a standard normal variable Z ~ N(0, 1)
+  # 
+  #
+  # Theorem (Standardization):
+  # If X ~ N(mu, sigma), then Z = (X - mu) / sigma ~ N(0, 1)
+  #
+  # usage:
+  # given that z = (x - mu) / sigma
+  # 3. Use z to look up probabilities in the Standard Normal
+  #    table Phi(z) (use t5c_get_STANDARD_normal_distribution_distribution_function(), it is Phi(z) in reality)
+  #
+  # Inverse transformation (un-standarizing / finding x from z):
+  # x = mu + z * sigma
+  #
+  ############# input ##################
+  # x: numeric value (or numeric vector) from X ~ N(mu, sigma) to standardize
+  # mu: mean of the normal distribution (real number)
+  # sigma: standard deviation of the normal distribution (strictly positive number, sigma > 0)
+  #
+  ############# output (number + console log) #################
+  # prints the step-by-step z-score calculation and returns the standardized value z
+  #
+  ############# usage ##################
+  #
+  # # Example 1: X ~ N(mu = 100, sigma = 15), find z for x = 130
+  # z <- t5c_standardize_normal_value(x = 130, mu = 100, sigma = 15) # 2
+  #
+  # # Then query the standard normal CDF Fz(z) = P(Z <= 2):
+  # Fz <- t5c_get_normal_distribution_distribution_function(0, 1)
+  # t5c_complete_Fx_P_a_x_b_eq_c(Fz, op2 = "<=", b = z) # P(Z <= 2) = 0.9772499
+  #
+  #
+  # # Example 2: Vectorized standardization of multiple values
+  # t5c_standardize_normal_value(x = c(85, 100, 115), mu = 100, sigma = 15) # -1, 0, 1
+  #
+  
+  if (!is.numeric(x) || any(is.na(x))) stop("'x' must be a numeric value or vector without NAs.")
+  if (!is.numeric(mu) || length(mu) != 1 || is.na(mu)) stop("'mu' must be a single real number.")
+  if (!is.numeric(sigma) || length(sigma) != 1 || is.na(sigma) || sigma <= 0) {
+    stop("'sigma' must be a single strictly positive number (sigma > 0).")
+  }
+  
+  z <- (x - mu) / sigma
+  
+  if (length(x) == 1) {
+    message(sprintf(
+      "Z = (X - mu) / sigma = (%.4f - %.4f) / %.4f = %.6f  ~ N(0, 1)",
+      x, mu, sigma, z
+    ))
+  } else {
+    message(sprintf(
+      "Standardized %d values using Z = (X - %.4f) / %.4f  ~ N(0, 1)",
+      length(x), mu, sigma
+    ))
+  }
+  
+  return(z)
+}
 
 ##### +++++ APPROXIMATIONS +++++ ##############################################################
 
