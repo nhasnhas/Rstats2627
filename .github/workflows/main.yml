@@ -49,6 +49,9 @@ jobs:
       - name: Zip project and generated file
         run: zip -r Rstats2627.zip . -x "./Solved exercises/*" "./Solved exercises/**" "./.git/*" "./.git/**" "./Rstats2627.zip"
 
+      - name: Add zip without PortableGit installers
+        run: zip -r Rstats2627-no-git.zip . -x "./Solved exercises/*" "./Solved exercises/**" "./.git/*" "./.git/**" "./PortableGit-2.56.0.4-64-bit.7z.exe" "./PortableGit-2.56.0.4-arm64.7z.exe" "./Rstats2627.zip" "./Rstats2627-no-git.zip"
+
       - name: Deploy to github releases
         uses: softprops/action-gh-release@v2
         with:
@@ -59,5 +62,6 @@ jobs:
             ./Rstats2627.R
             ./megaChapter*.R
             ./Rstats2627.zip
+            ./Rstats2627-no-git.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
