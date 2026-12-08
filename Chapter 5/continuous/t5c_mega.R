@@ -1,7 +1,7 @@
 ##### terms #####
-### Distribution function F(x)
+### Cumulative Distribution function F(x) (CDF)
 # todo
-### Density function f(x)
+### Density function f(x) (PDF)
 # todo
 # Cannot have negatives values in its range (doesn't exist x such that f(x)<0) (doesn't produce negative output values)
 # todo
@@ -2176,12 +2176,16 @@ t5c_aproximate_binomial_distribution_to_normal_distribution <- function(n, p, ty
   ############# description ############ 
   # approximates a discrete Binomial distribution X ~ Bin(n, p)
   # with a continuous Normal distribution Y ~ N(mu = n * p, sigma = sqrt(n * p * (1 - p)))
+  # 
+  # q = (1 - p)
   #
-  # Rule of thumb (validity check):
-  # Approximation is generally accurate when n * p >= 5 and n * (1 - p) >= 5
-  # (some textbooks also check n >= 30 or n * p * (1 - p) >= 5; warns if not met)
-  #
-  # IMPORTANT — Continuity Correction (discrete X -> continuous Y):
+  # validity check:
+  # Approximation accurate when 
+  # n * p >= 5
+  # n * (1 - p) >= 5 
+  # n large (n >= 30 maomeno)
+  # 
+  # IMPORTANT: Continuity Correction (discrete X -> continuous Y):
   # When computing probabilities with t5c_complete_Fx_P_a_x_b_eq_c(Fx, ...),
   # you MUST adjust integer bounds by +-0.5 before querying the continuous CDF Fx:
   #   P(X = a)      -> P(a - 0.5 <= Y <= a + 0.5)
@@ -2215,9 +2219,7 @@ t5c_aproximate_binomial_distribution_to_normal_distribution <- function(n, p, ty
   # # Example: approximate P(X = 40) -> P(39.5 <= Y <= 40.5)
   # t5c_complete_Fx_P_a_x_b_eq_c(Fx, a = 39.5, op1 = "<=", op2 = "<=", b = 40.5)
   #
-  ############# notes ############
-  # Keep in mind t5c_complete_Fx_P_a_x_b_eq_c expects a CDF (Fx), not a PDF (fx).
-  #
+  
   type <- match.arg(type)
   
   if (n <= 0 || n %% 1 != 0) stop("'n' must be a positive integer.")
@@ -2263,10 +2265,10 @@ t5c_aproximate_poisson_distribution_to_normal_distribution <- function(lambda, t
   # approximates a discrete Poisson distribution X ~ Pois(lambda)
   # with a continuous Normal distribution Y ~ N(mu = lambda, sigma = sqrt(lambda))
   #
-  # Rule of thumb (validity check):
-  # Approximation is generally accurate when lambda >= 10 (or lambda > 10; warns if lambda < 10)
+  # validity check:
+  # Approximation cacurate when lambda >= 10
   #
-  # IMPORTANT — Continuity Correction (discrete X -> continuous Y):
+  # IMPORTANT: Continuity Correction (discrete X -> continuous Y):
   # When computing probabilities with t5c_complete_Fx_P_a_x_b_eq_c(Fx, ...),
   # you MUST adjust integer bounds by +-0.5 before querying the continuous CDF Fx:
   #   P(X = a)      -> P(a - 0.5 <= Y <= a + 0.5)
@@ -2299,9 +2301,7 @@ t5c_aproximate_poisson_distribution_to_normal_distribution <- function(lambda, t
   # # Example: approximate P(X > 28) -> P(Y >= 28.5)
   # t5c_complete_Fx_P_a_x_b_eq_c(Fx, op2 = ">=", b = 28.5)
   #
-  ############# notes ############
-  # Keep in mind t5c_complete_Fx_P_a_x_b_eq_c expects a CDF (Fx), not a PDF (fx).
-  #
+  
   type <- match.arg(type)
   
   if (lambda <= 0) stop("'lambda' must be strictly greater than 0.")
@@ -2336,25 +2336,4 @@ t5c_aproximate_poisson_distribution_to_normal_distribution <- function(lambda, t
   }
   
   t5c_get_normal_distribution_density_function(mu = mu, sigma = sigma)
-}
-
-
-##### +++++++++++ ##############################################################
-t5c_ <- function(){
-  ############# description ############ 
-  # todo
-  #
-  ############# input ##################
-  # todo
-  #
-  ############# output #################
-  # todo
-  #
-  ############# usage ##################
-  # todo
-  #
-  ############# notes ############
-  # todo
-  #
-  
 }
