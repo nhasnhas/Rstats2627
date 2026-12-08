@@ -48,4 +48,4 @@ test_res <- t6_hypothesis_testing_proportion_exact(
 )
 
 cat("P-value:", round(test_res$p_value, 4), "\n")
-cat("Reject H_0 at alpha =", alpha, "?:", test_res$reject_h0, "\n")
+cat("Reject H_0 at α =", alpha, "?:", test_res$reject_h0, "\n")
