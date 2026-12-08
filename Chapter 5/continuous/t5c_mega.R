@@ -217,8 +217,19 @@ t5c_complete_Fx_P_a_x_b_eq_c <- function(Fx, a = NULL, op1 = NULL, op2 = NULL, b
   # integral from a to b of f(x) dx =
   # F (b) − F (a)
   #
-  # todo: add operations used (1 - Fx(a), ...)
-  # 
+  #
+  # P(X = a) = 0  (so < and <=, as well as > and >=, give the exact same result)
+  #
+  # P(X <= a) = P(X < a) = integral from -Inf to a of f(x) dx = F(a)
+  #
+  # P(X >= a) = P(X > a) = integral from a to +Inf of f(x) dx = 1 - P(X < a) = 1 - F(a)
+  #
+  # P(a <= X <= b) = P(a < X < b) = integral from a to b of f(x) dx = F(b) - F(a)
+  #
+  # P(X <= a or(the or operation) X >= b) = 1 - P(a <= X <= b) = 1 - (F(b) - F(a)) = F(a) + (1 - F(b))
+  #
+  # P(A | B) = P(A ∩ B) / P(B)  # read t5c_conditional_prob_Fx for more info about it
+  #
   ############# input ##################
   # Fx: a case_when distribution function Fx (F(x))
   # a: left bound number (or NULL if single-sided or solving for a)
@@ -439,7 +450,18 @@ t5c_complete_fx_P_a_x_b_eq_c <- function(fx, a = NULL, op1 = NULL, op2 = NULL, b
   # integral from a to b of f(x) dx =
   # F (b) − F (a)
   # 
-  # todo: add operations used (1 - Fx(a), ...)
+  #
+  # P(X = a) = 0  (so < and <=, as well as > and >=, give the exact same result)
+  #
+  # P(X <= a) = P(X < a) = integral from -Inf to a of f(x) dx = F(a)
+  #
+  # P(X >= a) = P(X > a) = integral from a to +Inf of f(x) dx = 1 - P(X < a) = 1 - F(a)
+  #
+  # P(a <= X <= b) = P(a < X < b) = integral from a to b of f(x) dx = F(b) - F(a)
+  #
+  # P(X <= a or(the or operation) X >= b) = 1 - P(a <= X <= b) = 1 - (F(b) - F(a)) = F(a) + (1 - F(b))
+  #
+  # P(A | B) = P(A ∩ B) / P(B)  # read t5c_conditional_prob_Fx for more info about it
   #
   ############# input ##################
   # fx: a case_when density function fx (f(x))
@@ -669,9 +691,6 @@ t5c_represent_case_when_function <- function(function_to_plot, interval = c(-50,
   ############# usage ##################
   # fx <- t5c_get_normal_distribution_density_function(1, 3)
   # t5c_represent_case_when_function(fx, c(-10,10))
-  #
-  ############# notes ############
-  # todo
   #
   
   curve(function_to_plot(x), from = interval[1], to = interval[2], lwd = 2, col = "blue",
