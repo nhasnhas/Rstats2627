@@ -111,6 +111,14 @@ t6_intervals_for_mean_normal_distribution <- function(x_bar, sd_val, n, alpha, k
   return(c(x_bar - err, x_bar + err))
 }
 
+# ^^^ HELPER FUNCTION:
+# t6_sample_size_mean: minimum sample size n required to estimate a normal
+# population mean with margin of error E and significance level alpha
+t6_sample_size_mean <- function(sigma, E, alpha) {
+  n_required <- ((qnorm(1 - alpha / 2) * sigma) / E)^2
+  return(ceiling(n_required))
+}
+
 # -------------------------------------------------------------------------------------#
 # CONFIDENCE INTERVAL FOR THE VARIANCE (sigma^2) OF A NORMAL DISTRIBUTION 
 # -------------------------------------------------------------------------------------#
