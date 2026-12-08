@@ -426,7 +426,7 @@ t6_test_diff_proportions <- function(p1_hat, p2_hat, n1, n2, alpha = 0.05, alter
 # -------------------------------------------------------------------------------------#
 # --> AUTOMATIC TAIL-GROUPING HELPER FOR GOODNESS-OF-FIT:
 # t6_goodness_of_fit_group_classes: merges adjacent tail clase whose expected
-# frequency e_i = n * p_i is less than min_exp (default 5) before running a
+# frequency e_i = n * p_i is less than min_exp (= 5 by default) before running a
 # Goodness of Fit test
 t6_goodness_of_fit_group_classes <- function(obs, probs, min_exp = 5) {
   n <- sum(obs)
