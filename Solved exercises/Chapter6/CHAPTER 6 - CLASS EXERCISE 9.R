@@ -14,6 +14,16 @@ t6_intervals_for_proportion <- function(p_hat, n, alpha) {
   err <- qnorm(1 - alpha / 2) * sqrt((p_hat * (1 - p_hat)) / n)
   return(c(p_hat - err, p_hat + err))
 }
+
+
+# t6_reject_h0_ci: checks if a baseline/no-effect value (null_val) falls
+# outside a confidence interval [lower, upper].
+#   null_val: baseline value to test against (e.g., 0.5 for a fair coin,
+#             or 0 for no difference).
+# Returns TRUE if null_val is outside the interval (reject H0), else FALSE.
+t6_reject_h0_ci <- function(ci, null_val) {
+  return(null_val < ci[1] || null_val > ci[2])
+}
 ###########################################################################
 
 
@@ -30,11 +40,10 @@ p_hat <- t6_sample_proportion(n_A = n_heads, n = n)
 cat("Sample proportion: p̂ =", round(p_hat, 4), "\n")
 
 # 2.) 99% confidence interval for the true proportion p of heads:
-conf_int_99 <- t6_intervals_for_proportion(p_hat, n, alpha)
 cat("99% Confidence Interval: [", round(conf_int_99[1], 4), ",", 
     round(conf_int_99[2], 4), "]\n")
 
 # 3.) Check if a fair coin (p = 0.5) falls inside the interval:
-is_biased <- !(0.5 >= conf_int_99[1] && 0.5 <= conf_int_99[2])
+is_biased <- t6_reject_h0_ci(conf_int_99, 0.5)
 cat("Should we assume with 99% confidence that the coin is biased?:",
     is_biased, "\n")
