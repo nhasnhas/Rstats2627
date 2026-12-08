@@ -1163,7 +1163,7 @@ t5c_normal_distribution_mode <- function(mu, sigma){
 t5c_normal_distribution_quantile <- function(mu, sigma, p){
   ############# description ############ 
   # finds a quantile (or percentile) of a normal distribution
-  # Solves F(x) = p using the inverse CDF (probit / qnorm):
+  # Solves F(x) = p using the inverse cumulative distribution function (CDF) (probit / qnorm):
   # x = mu + sigma * Phi^(-1)(p)
   #
   # Phi(z): Takes a z-score and gives you the probability p (area to the left under the standard normal curve). In R, this is pnorm(z).
@@ -1234,489 +1234,486 @@ t5c_normal_distribution_IQR <- function(mu, sigma){
 
 ##### +++++ CHI SQUARE DISTRIBUTION +++++ ##############################################################
 
-t5c_get_chi_distribution_density_function <- function(df){
+t5c_get_chi_distribution_density_function <- function(n){
   ############# description ############ 
-  # function that generates a density function for a chi-square distribution X ~ chi^2(k)
+  # function that generates a density function for a chi-square distribution X ~ chi^2(n)
   #
   # properties:
-  # mean (mu) = k
-  # variance (sigma^2) = 2 * k
-  # mode (Mo) = max(k - 2, 0)
+  # mean (mu) = n
+  # variance (sigma^2) = 2 * n
+  # mode (Mo) = max(n - 2, 0)
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (function) #################
   # a density function fx (f(x))
   #
   ############# usage ##################
   #
-  # fx <- t5c_get_chi_distribution_density_function(df = 4)
+  # fx <- t5c_get_chi_distribution_density_function(n = 4)
   # fx(2)  # 0.1839397
   # fx(-1) # 0
   #
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
   function(x){
-    stats::dchisq(x, df = df)
+    stats::dchisq(x, df = n)
   }
 }
 
-t5c_get_chi_distribution_distribution_function <- function(df){
+t5c_get_chi_distribution_distribution_function <- function(n){
   ############# description ############ 
   # function that generates a cumulative distribution function (CDF) for a chi-square distribution
   #
   # properties:
-  # mean (mu) = k
-  # variance (sigma^2) = 2 * k
+  # mean (mu) = n
+  # variance (sigma^2) = 2 * n
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (function) #################
   # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
-  # Fx <- t5c_get_chi_distribution_distribution_function(df = 4)
+  # Fx <- t5c_get_chi_distribution_distribution_function(n = 4)
   # Fx(-1)   # 0
   # Fx(3.36) # 0.5005013
   #
 
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
   function(x){
-    stats::pchisq(x, df = df)
+    stats::pchisq(x, df = n)
   }
 }
 
 
-t5c_chi_distribution_mean <- function(df){
+t5c_chi_distribution_mean <- function(n){
   ############# description ############ 
   # function for obtaining the mean of a chi-square distribution
-  # mean (mu) = Expected value E(X) = k
+  # mean (mu) = Expected value E(X) = n
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # its mean (mu)
   #
   ############# usage ##################
   #
-  # t5c_chi_distribution_mean(df = 5) # 5
+  # t5c_chi_distribution_mean(n = 5) # 5
   #
   ############# notes ############
   # exact analytical formula
   #
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
-  df
+  n
 }
 
-t5c_chi_distribution_expected_value <- function(df){
+t5c_chi_distribution_expected_value <- function(n){
   ############# description ############ 
   # function for obtaining the expected value of a chi-square distribution
-  # Expected value E(X) = mean (mu) = k
+  # Expected value E(X) = mean (mu) = n
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # its expected value E(X)
   #
   ############# usage ##################
+  # t5c_chi_distribution_expected_value(n = 5) # 5
   #
-  # t5c_chi_distribution_expected_value(df = 5) # 5
-  #
-  ############# notes ############
-  # wrapper around t5c_chi_distribution_mean
-  #
-  t5c_chi_distribution_mean(df)
+  
+  t5c_chi_distribution_mean(n)
 }
 
-t5c_chi_distribution_variance <- function(df){
+t5c_chi_distribution_variance <- function(n){
   ############# description ############ 
   # function for obtaining the variance of a chi-square distribution
-  # sigma^2 = Var(X) = 2 * k
+  # sigma^2 = Var(X) = 2 * n
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # its variance Var(X)
   #
   ############# usage ##################
-  # t5c_chi_distribution_variance(df = 5) # 10
+  # t5c_chi_distribution_variance(n = 5) # 10
   #
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
-  2 * df
+  2 * n
 }
 
-t5c_chi_distribution_standard_deviation <- function(df){
+t5c_chi_distribution_standard_deviation <- function(n){
   ############# description ############ 
   # function for obtaining the standard deviation of a chi-square distribution
-  # sigma = +sqrt(sigma^2) = sqrt(2 * k)
+  # sigma = +sqrt(sigma^2) = sqrt(2 * n)
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # its standard deviation (sigma)
   #
   ############# usage ##################
-  # t5c_chi_distribution_standard_deviation(df = 8) # 4
+  # t5c_chi_distribution_standard_deviation(n = 8) # 4
   #
   
-  sqrt(t5c_chi_distribution_variance(df))
+  sqrt(t5c_chi_distribution_variance(n))
 }
 
-t5c_chi_distribution_mode <- function(df){
+t5c_chi_distribution_mode <- function(n){
   ############# description ############ 
   # finds the mode of a chi-square distribution
-  # Mode (Mo) = max(k - 2, 0)
-  # For df <= 2, the density is strictly decreasing for x > 0, so the mode is at 0.
-  # For df > 2, the distribution has a unique interior peak at df - 2.
+  # Mode (Mo) = max(n - 2, 0)
+  # For n <= 2, the density is strictly decreasing for x > 0, so the mode is at 0.
+  # For n > 2, the distribution has a unique interior peak at n - 2.
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the mode (Mo)
   #
   ############# usage ##################
   #
-  # t5c_chi_distribution_mode(df = 5) # 3
-  # t5c_chi_distribution_mode(df = 1) # 0
+  # t5c_chi_distribution_mode(n = 5) # 3
+  # t5c_chi_distribution_mode(n = 1) # 0
   #
   ############# notes ############
-  # exact analytical formula; note that for df < 2, density approaches Inf as x -> 0+
+  # exact analytical formula; note that for n < 2, density approaches Inf as x -> 0+
   #
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
-  max(df - 2, 0)
+  max(n - 2, 0)
 }
 
-t5c_chi_distribution_quantile <- function(df, p){
+t5c_chi_distribution_quantile <- function(n, p){
   ############# description ############ 
   # finds a quantile (or percentile) of a chi-square distribution
-  # Solves F(x) = p using the inverse CDF (qchisq)
+  # Solves F(x) = p using the inverse cumulative distribution function (qchisq)
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
   ############# output (number) #################
   # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # t5c_chi_distribution_quantile(df = 4, p = 0.95) # 9.487729
+  # t5c_chi_distribution_quantile(n = 4, p = 0.95) # 9.487729
   #
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
   
-  stats::qchisq(p, df = df)
+  stats::qchisq(p, df = n)
 }
 
-t5c_chi_distribution_median <- function(df){
+t5c_chi_distribution_median <- function(n){
   ############# description ############ 
   # finds the median (Me) of a chi-square distribution
   # No closed-form expression exists
   # Computed exactly via the quantile function at p = 0.5
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the median (Me)
   #
   ############# usage ##################
   #
-  # t5c_chi_distribution_median(df = 4) # 3.356694
+  # t5c_chi_distribution_median(n = 4) # 3.356694
   #
   ############# notes ############
   # unlike uniform and normal distributions, chi-square is right-skewed: mode <= median < mean
   #
-  t5c_chi_distribution_quantile(df, p = 0.5)
+  t5c_chi_distribution_quantile(n, p = 0.5)
 }
 
-t5c_chi_distribution_IQR <- function(df){
+t5c_chi_distribution_IQR <- function(n){
   ############# description ############ 
   # finds the interquartile range (IQR or Rc) of a chi-square distribution
   # IQR = Q3 - Q1
   #
   ############# input ##################
-  # df: degrees of freedom (k), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
   #
-  # t5c_chi_distribution_IQR(df = 4) # 3.455779
+  # t5c_chi_distribution_IQR(n = 4) # 3.455779
   #
   ############# notes ############
   # computed via Q3 - Q1 using t5c_chi_distribution_quantile
   #
-  q1 <- t5c_chi_distribution_quantile(df, p = 0.25)
-  q3 <- t5c_chi_distribution_quantile(df, p = 0.75)
+  q1 <- t5c_chi_distribution_quantile(n, p = 0.25)
+  q3 <- t5c_chi_distribution_quantile(n, p = 0.75)
   q3 - q1
 }
 
 ##### +++++ STUDENT'S T-DISTRIBUTION +++++ ##############################################################
 
-t5c_get_studentst_distribution_density_function <- function(df){
+t5c_get_studentst_distribution_density_function <- function(n){
   ############# description ############ 
-  # function that generates a density function for a Student's t-distribution T ~ t(nu)
+  # function that generates a density function for a Student's t-distribution T ~ t(n)
   # 
   # properties:
-  # mean (mu) = 0 for df > 1 (undefined otherwise)
-  # median (Me) = mode (Mo) = 0 for all df > 0
-  # variance (sigma^2) = df / (df - 2) for df > 2 (Inf for 1 < df <= 2, undefined for df <= 1)
+  # mean (mu) = 0 for n > 1 (undefined otherwise)
+  # median (Me) = mode (Mo) = 0 for all n > 0
+  # variance (sigma^2) = n / (n - 2) for n > 2 (Inf for 1 < n <= 2, undefined for n <= 1)
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (function) #################
   # a density function fx (f(x))
   #
   ############# usage ##################
   #
-  # fx <- t5c_get_studentst_distribution_density_function(df = 5)
+  # fx <- t5c_get_studentst_distribution_density_function(n = 5)
   # fx(0) # 0.3796067
   # fx(1) # 0.2196798
   #
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
   function(x){
-    stats::dt(x, df = df)
+    stats::dt(x, df = n)
   }
 }
 
-t5c_get_studentst_distribution_distribution_function <- function(df){
+t5c_get_studentst_distribution_distribution_function <- function(n){
   ############# description ############ 
   # function that generates a cumulative distribution function (CDF) for a Student's t-distribution
   # F(x) = P(T <= x) for all x in (-Inf, Inf)
   #
   # properties:
-  # mean (mu) = 0 for df > 1
+  # mean (mu) = 0 for n > 1
   # median (Me) = mode (Mo) = 0
-  # variance (sigma^2) = df / (df - 2) for df > 2
+  # variance (sigma^2) = n / (n - 2) for n > 2
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (function) #################
   # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
   #
-  # Fx <- t5c_get_studentst_distribution_distribution_function(df = 5)
+  # Fx <- t5c_get_studentst_distribution_distribution_function(n = 5)
   # Fx(0)    # 0.5
   # Fx(2.015) # 0.9499944
   #
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
   function(x){
-    stats::pt(x, df = df)
+    stats::pt(x, df = n)
   }
 }
 
 
-t5c_studentst_distribution_mean <- function(df){
+t5c_studentst_distribution_mean <- function(n){
   ############# description ############ 
   # function for obtaining the mean of a Student's t-distribution
-  # mean (mu) = Expected value E(X) = 0 for df > 1, undefined (NaN) for df <= 1
+  # mean (mu) = Expected value E(X) = 0 for n > 1, undefined (NaN) for n <= 1
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number or NaN + message) #################
-  # its mean (0) if df > 1, or NaN with a message if df <= 1
+  # its mean (0) if n > 1, or NaN with a message if n <= 1
   #
   ############# usage ##################
   #
-  # t5c_studentst_distribution_mean(df = 5) # 0
-  # t5c_studentst_distribution_mean(df = 1) # NaN (Cauchy distribution)
+  # t5c_studentst_distribution_mean(n = 5) # 0
+  # t5c_studentst_distribution_mean(n = 1) # NaN (Cauchy distribution)
   #
   ############# notes ############
-  # For df = 1 (standard Cauchy distribution), the mean does not exist
+  # For n = 1, the mean does not exist
   #
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
-  if (df <= 1) {
-    message("Mean is undefined (NaN) for df <= 1.")
+  if (n <= 1) {
+    message("Mean is undefined (NaN) for n <= 1.")
     return(NaN)
   }
   
   0
 }
 
-t5c_studentst_distribution_expected_value <- function(df){
+t5c_studentst_distribution_expected_value <- function(n){
   ############# description ############ 
   # function for obtaining the expected value of a Student's t-distribution
-  # Expected value E(X) = mean (mu) = 0 for df > 1, undefined (NaN) for df <= 1
+  # Expected value E(X) = mean (mu) = 0 for n > 1, undefined (NaN) for n <= 1
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number or NaN + message) #################
   # its expected value E(X)
   #
   ############# usage ##################
-  # t5c_studentst_distribution_expected_value(df = 5) # 0
+  # t5c_studentst_distribution_expected_value(n = 5) # 0
   
-  t5c_studentst_distribution_mean(df)
+  t5c_studentst_distribution_mean(n)
 }
 
-t5c_studentst_distribution_variance <- function(df){
+t5c_studentst_distribution_variance <- function(n){
   ############# description ############ 
   # function for obtaining the variance of a Student's t-distribution
-  # sigma^2 = Var(X) = df / (df - 2) for df > 2
-  # For 1 < df <= 2, variance is Inf; for df <= 1, variance is undefined (NaN)
+  # sigma^2 = Var(X) = n / (n - 2) for n > 2
+  # For 1 < n <= 2, variance is Inf; for n <= 1, variance is undefined (NaN)
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number, Inf, or NaN + message) #################
   # its variance Var(X)
   #
   ############# usage ##################
-  # t5c_studentst_distribution_variance(df = 4) # 2
-  # t5c_studentst_distribution_variance(df = 2) # Inf
-  # t5c_studentst_distribution_variance(df = 1) # NaN
+  # t5c_studentst_distribution_variance(n = 4) # 2
+  # t5c_studentst_distribution_variance(n = 2) # Inf
+  # t5c_studentst_distribution_variance(n = 1) # NaN
   #
   ############# notes ############
   # exact analytical piecewise definition based on degrees of freedom
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
-  if (df <= 1) {
-    message("Variance is undefined (NaN) for df <= 1.")
+  if (n <= 1) {
+    message("Variance is undefined (NaN) for n <= 1.")
     return(NaN)
   }
   
-  if (df <= 2) {
-    message("Variance is infinite (Inf) for 1 < df <= 2.")
+  if (n <= 2) {
+    message("Variance is infinite (Inf) for 1 < n <= 2.")
     return(Inf)
   }
   
-  df / (df - 2)
+  n / (n - 2)
 }
 
-t5c_studentst_distribution_standard_deviation <- function(df){
+t5c_studentst_distribution_standard_deviation <- function(n){
   ############# description ############ 
   # function for obtaining the standard deviation of a Student's t-distribution
-  # sigma = +sqrt(sigma^2) = sqrt(df / (df - 2)) for df > 2
+  # sigma = +sqrt(sigma^2) = sqrt(n / (n - 2)) for n > 2
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number, Inf, or NaN + message) #################
   # its standard deviation (sigma)
   #
   ############# usage ##################
-  # t5c_studentst_distribution_standard_deviation(df = 4) # 1.414214
+  # t5c_studentst_distribution_standard_deviation(n = 4) # 1.414214
   #
   
-  sqrt(t5c_studentst_distribution_variance(df))
+  sqrt(t5c_studentst_distribution_variance(n))
 }
 
-t5c_studentst_distribution_mode <- function(df){
+t5c_studentst_distribution_mode <- function(n){
   ############# description ############ 
   # finds the mode of a Student's t-distribution
-  # Because the t-distribution is unimodal and symmetric around 0 for all df > 0,
+  # Because the t-distribution is unimodal and symmetric around 0 for all n > 0,
   # Mode (Mo) = Median (Me) = 0
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the unique mode (0)
   #
   ############# usage ##################
-  # t5c_studentst_distribution_mode(df = 5) # 0
-  # t5c_studentst_distribution_mode(df = 1) # 0
+  # t5c_studentst_distribution_mode(n = 5) # 0
+  # t5c_studentst_distribution_mode(n = 1) # 0
   # 
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
   0
 }
 
-t5c_studentst_distribution_quantile <- function(df, p){
+t5c_studentst_distribution_quantile <- function(n, p){
   ############# description ############ 
   # finds a quantile (or percentile) of a Student's t-distribution
   # Solves F(x) = p using the inverse CDF (qt)
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
   ############# output (number) #################
   # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # t5c_studentst_distribution_quantile(df = 5, p = 0.975) # 2.570582
+  # t5c_studentst_distribution_quantile(n = 5, p = 0.975) # 2.570582
   #
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
   
-  stats::qt(p, df = df)
+  stats::qt(p, df = n)
 }
 
-t5c_studentst_distribution_median <- function(df){
+t5c_studentst_distribution_median <- function(n){
   ############# description ############ 
   # finds the median (Me) of a Student's t-distribution
-  # Because the distribution is symmetric around 0 for all df > 0,
+  # Because the distribution is symmetric around 0 for all n > 0,
   # Median (Me) = Mode (Mo) = quantile 0.5 = 0
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the median (0)
   #
   ############# usage ##################
   #
-  # t5c_studentst_distribution_median(df = 5) # 0
+  # t5c_studentst_distribution_median(n = 5) # 0
   #
   ############# notes ############
-  # Exists and equals 0 for all df > 0, even when df <= 1 (where mean is undefined)
+  # Exists and equals 0 for all n > 0, even when n <= 1 (where mean is undefined)
   #
   
-  if (df <= 0) stop("Degrees of freedom 'df' must be strictly greater than 0.")
+  if (n <= 0) stop("Degrees of freedom 'n' must be strictly greater than 0.")
   
   0
 }
 
-t5c_studentst_distribution_IQR <- function(df){
+t5c_studentst_distribution_IQR <- function(n){
   ############# description ############ 
   # finds the interquartile range (IQR or Rc) of a Student's t-distribution
   # IQR = Q3 - Q1
   #
   ############# input ##################
-  # df: degrees of freedom (nu), strictly positive number (df > 0)
+  # n: degrees of freedom, strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # t5c_studentst_distribution_IQR(df = 5) # 1.453388
+  # t5c_studentst_distribution_IQR(n = 5) # 1.453388
   #
   
-  q1 <- t5c_studentst_distribution_quantile(df, p = 0.25)
-  q3 <- t5c_studentst_distribution_quantile(df, p = 0.75)
+  q1 <- t5c_studentst_distribution_quantile(n, p = 0.25)
+  q3 <- t5c_studentst_distribution_quantile(n, p = 0.75)
   q3 - q1
 }
 ##### +++++ FISHER-SNEDECOR F-DISTRIBUTION +++++ ##############################################################
 
-t5c_get_fisherf_distribution_density_function <- function(df1, df2){
+t5c_get_fisherf_distribution_density_function <- function(m, n){
   ############# description ############ 
   # function that generates a density function for a Fisher-Snedecor F-distribution X ~ F(d1, d2)
   #
@@ -1724,28 +1721,28 @@ t5c_get_fisherf_distribution_density_function <- function(df1, df2){
   # todo
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (function) #################
   # a density function fx (f(x))
   #
   ############# usage ##################
   #
-  # fx <- t5c_get_fisherf_distribution_density_function(df1 = 5, df2 = 10)
+  # fx <- t5c_get_fisherf_distribution_density_function(m = 5, n = 10)
   # fx(1)  # 0.5629393
   # fx(-1) # 0
   #
   
-  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
-  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (m <= 0) stop("Numerator degrees of freedom 'm' must be strictly greater than 0.")
+  if (n <= 0) stop("Denominator degrees of freedom 'n' must be strictly greater than 0.")
   
   function(x){
-    stats::df(x, df1 = df1, df2 = df2)
+    stats::df(x, df1 = m, df2 = n)
   }
 }
 
-t5c_get_fisherf_distribution_distribution_function <- function(df1, df2){
+t5c_get_fisherf_distribution_distribution_function <- function(m, n){
   ############# description ############ 
   # function that generates a cumulative distribution function (CDF) for a Fisher-Snedecor F-distribution
   # F(x) = P(X <= x) = I_{(d1 * x) / (d1 * x + d2)}(d1 / 2, d2 / 2) for x > 0, 0 for x <= 0
@@ -1755,225 +1752,225 @@ t5c_get_fisherf_distribution_distribution_function <- function(df1, df2){
   # variance (sigma^2) = (2 * d2^2 * (d1 + d2 - 2)) / (d1 * (d2 - 2)^2 * (d2 - 4)) for d2 > 4
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (function) #################
   # a cumulative distribution function Fx (F(x))
   #
   ############# usage ##################
   #
-  # Fx <- t5c_get_fisherf_distribution_distribution_function(df1 = 5, df2 = 10)
+  # Fx <- t5c_get_fisherf_distribution_distribution_function(m = 5, n = 10)
   # Fx(-1)   # 0
   # Fx(3.33) # 0.9501538
   #
   
-  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
-  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (m <= 0) stop("Numerator degrees of freedom 'm' must be strictly greater than 0.")
+  if (n <= 0) stop("Denominator degrees of freedom 'n' must be strictly greater than 0.")
   
   function(x){
-    stats::pf(x, df1 = df1, df2 = df2)
+    stats::pf(x, df1 = m, df2 = n)
   }
 }
 
 
-t5c_fisherf_distribution_mean <- function(df1, df2){
+t5c_fisherf_distribution_mean <- function(m, n){
   ############# description ############ 
   # function for obtaining the mean of a Fisher-Snedecor F-distribution
   # mean (mu) = Expected value E(X) = d2 / (d2 - 2) for d2 > 2, undefined (NaN) for d2 <= 2
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number or NaN + message) #################
-  # its mean (mu) if df2 > 2, or NaN with a message if df2 <= 2
+  # its mean (mu) if n > 2, or NaN with a message if n <= 2
   #
   ############# usage ##################
   #
-  # t5c_fisherf_distribution_mean(df1 = 5, df2 = 10) # 1.25
-  # t5c_fisherf_distribution_mean(df1 = 5, df2 = 2)  # NaN
+  # t5c_fisherf_distribution_mean(m = 5, n = 10) # 1.25
+  # t5c_fisherf_distribution_mean(m = 5, n = 2)  # NaN
   #
   ############# notes ############
-  # Depends only on denominator degrees of freedom df2; undefined when df2 <= 2
+  # Depends only on denominator degrees of freedom n; undefined when n <= 2
   #
-  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
-  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (m <= 0) stop("Numerator degrees of freedom 'm' must be strictly greater than 0.")
+  if (n <= 0) stop("Denominator degrees of freedom 'n' must be strictly greater than 0.")
   
-  if (df2 <= 2) {
-    message("Mean is undefined (NaN) for df2 <= 2.")
+  if (n <= 2) {
+    message("Mean is undefined (NaN) for n <= 2.")
     return(NaN)
   }
   
-  df2 / (df2 - 2)
+  n / (n - 2)
 }
 
-t5c_fisherf_distribution_expected_value <- function(df1, df2){
+t5c_fisherf_distribution_expected_value <- function(m, n){
   ############# description ############ 
   # function for obtaining the expected value of a Fisher-Snedecor F-distribution
   # Expected value E(X) = mean (mu) = d2 / (d2 - 2) for d2 > 2, undefined (NaN) for d2 <= 2
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number or NaN + message) #################
   # its expected value E(X)
   #
   ############# usage ##################
-  # t5c_fisherf_distribution_expected_value(df1 = 5, df2 = 10) # 1.25
+  # t5c_fisherf_distribution_expected_value(m = 5, n = 10) # 1.25
   #
   
-  t5c_fisherf_distribution_mean(df1, df2)
+  t5c_fisherf_distribution_mean(m, n)
 }
 
-t5c_fisherf_distribution_variance <- function(df1, df2){
+t5c_fisherf_distribution_variance <- function(m, n){
   ############# description ############ 
   # function for obtaining the variance of a Fisher-Snedecor F-distribution
   # sigma^2 = Var(X) = (2 * d2^2 * (d1 + d2 - 2)) / (d1 * (d2 - 2)^2 * (d2 - 4)) for d2 > 4
-  # For 2 < df2 <= 4, variance is Inf; for df2 <= 2, variance is undefined (NaN)
+  # For 2 < n <= 4, variance is Inf; for n <= 2, variance is undefined (NaN)
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number, Inf, or NaN + message) #################
   # its variance Var(X)
   #
   ############# usage ##################
-  # t5c_fisherf_distribution_variance(df1 = 5, df2 = 10) # 0.5078125
-  # t5c_fisherf_distribution_variance(df1 = 5, df2 = 4)  # Inf
-  # t5c_fisherf_distribution_variance(df1 = 5, df2 = 2)  # NaN
+  # t5c_fisherf_distribution_variance(m = 5, n = 10) # 0.5078125
+  # t5c_fisherf_distribution_variance(m = 5, n = 4)  # Inf
+  # t5c_fisherf_distribution_variance(m = 5, n = 2)  # NaN
   #
   ############# notes ############
-  # exact analytical piecewise definition based on denominator degrees of freedom df2
+  # exact analytical piecewise definition based on denominator degrees of freedom n
   #
-  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
-  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (m <= 0) stop("Numerator degrees of freedom 'm' must be strictly greater than 0.")
+  if (n <= 0) stop("Denominator degrees of freedom 'n' must be strictly greater than 0.")
   
-  if (df2 <= 2) {
-    message("Variance is undefined (NaN) for df2 <= 2.")
+  if (n <= 2) {
+    message("Variance is undefined (NaN) for n <= 2.")
     return(NaN)
   }
   
-  if (df2 <= 4) {
-    message("Variance is infinite (Inf) for 2 < df2 <= 4.")
+  if (n <= 4) {
+    message("Variance is infinite (Inf) for 2 < n <= 4.")
     return(Inf)
   }
   
-  (2 * (df2^2) * (df1 + df2 - 2)) / (df1 * ((df2 - 2)^2) * (df2 - 4))
+  (2 * (n^2) * (m + n - 2)) / (m * ((n - 2)^2) * (n - 4))
 }
 
-t5c_fisherf_distribution_standard_deviation <- function(df1, df2){
+t5c_fisherf_distribution_standard_deviation <- function(m, n){
   ############# description ############ 
   # function for obtaining the standard deviation of a Fisher-Snedecor F-distribution
-  # sigma = +sqrt(sigma^2) for df2 > 4
+  # sigma = +sqrt(sigma^2) for n > 4
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number, Inf, or NaN + message) #################
   # its standard deviation (sigma)
   #
   ############# usage ##################
-  # t5c_fisherf_distribution_standard_deviation(df1 = 5, df2 = 10) # 0.7126096
+  # t5c_fisherf_distribution_standard_deviation(m = 5, n = 10) # 0.7126096
   #
   
-  sqrt(t5c_fisherf_distribution_variance(df1, df2))
+  sqrt(t5c_fisherf_distribution_variance(m, n))
 }
 
-t5c_fisherf_distribution_mode <- function(df1, df2){
+t5c_fisherf_distribution_mode <- function(m, n){
   ############# description ############ 
   # finds the mode of a Fisher-Snedecor F-distribution
   # Mode (Mo) = ((d1 - 2) / d1) * (d2 / (d2 + 2)) for d1 > 2, and 0 for d1 <= 2
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the mode (Mo)
   #
   ############# usage ##################
   #
-  # t5c_fisherf_distribution_mode(df1 = 5, df2 = 10) # 0.5
-  # t5c_fisherf_distribution_mode(df1 = 2, df2 = 10) # 0
+  # t5c_fisherf_distribution_mode(m = 5, n = 10) # 0.5
+  # t5c_fisherf_distribution_mode(m = 2, n = 10) # 0
   #
   ############# notes ############
-  # exact analytical formula; for df1 < 2, density approaches Inf as x -> 0+
+  # exact analytical formula; for m < 2, density approaches Inf as x -> 0+
   #
   
-  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
-  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (m <= 0) stop("Numerator degrees of freedom 'm' must be strictly greater than 0.")
+  if (n <= 0) stop("Denominator degrees of freedom 'n' must be strictly greater than 0.")
   
-  if (df1 <= 2) {
+  if (m <= 2) {
     return(0)
   }
   
-  ((df1 - 2) / df1) * (df2 / (df2 + 2))
+  ((m - 2) / m) * (n / (n + 2))
 }
 
-t5c_fisherf_distribution_quantile <- function(df1, df2, p){
+t5c_fisherf_distribution_quantile <- function(m, n, p){
   ############# description ############ 
   # finds a quantile (or percentile) of a Fisher-Snedecor F-distribution
   # Solves F(x) = p using the inverse CDF (qf)
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   # p: probability value between 0 and 1 (e.g., 0.25, 0.5, 0.75)
   #
   ############# output (number) #################
   # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # t5c_fisherf_distribution_quantile(df1 = 5, df2 = 10, p = 0.95) # 3.325835
+  # t5c_fisherf_distribution_quantile(m = 5, n = 10, p = 0.95) # 3.325835
   #
   
-  if (df1 <= 0) stop("Numerator degrees of freedom 'df1' must be strictly greater than 0.")
-  if (df2 <= 0) stop("Denominator degrees of freedom 'df2' must be strictly greater than 0.")
+  if (m <= 0) stop("Numerator degrees of freedom 'm' must be strictly greater than 0.")
+  if (n <= 0) stop("Denominator degrees of freedom 'n' must be strictly greater than 0.")
   if (p < 0 || p > 1) stop("Probability 'p' must be between 0 and 1.")
   
-  stats::qf(p, df1 = df1, df2 = df2)
+  stats::qf(p, df1 = m, df2 = n)
 }
 
-t5c_fisherf_distribution_median <- function(df1, df2){
+t5c_fisherf_distribution_median <- function(m, n){
   ############# description ############ 
   # finds the median (Me) of a Fisher-Snedecor F-distribution
   # Computed via the quantile function at p = 0.5 (no elementary closed-form expression)
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the median (Me)
   #
   ############# usage ##################
-  # t5c_fisherf_distribution_median(df1 = 5, df2 = 10) # 0.9319332
+  # t5c_fisherf_distribution_median(m = 5, n = 10) # 0.9319332
   
-  t5c_fisherf_distribution_quantile(df1, df2, p = 0.5)
+  t5c_fisherf_distribution_quantile(m, n, p = 0.5)
 }
 
-t5c_fisherf_distribution_IQR <- function(df1, df2){
+t5c_fisherf_distribution_IQR <- function(m, n){
   ############# description ############ 
   # finds the interquartile range (IQR or Rc) of a Fisher-Snedecor F-distribution
   # IQR = Q3 - Q1
   #
   ############# input ##################
-  # df1: numerator degrees of freedom (d1), strictly positive number (df1 > 0)
-  # df2: denominator degrees of freedom (d2), strictly positive number (df2 > 0)
+  # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
+  # n: denominator degrees of freedom (d2), strictly positive number (n > 0)
   #
   ############# output (number) #################
   # returns the interquartile range (Q3 - Q1)
   #
   ############# usage ##################
-  # t5c_fisherf_distribution_IQR(df1 = 5, df2 = 10) # 1.07778
+  # t5c_fisherf_distribution_IQR(m = 5, n = 10) # 1.07778
   #
   
-  q1 <- t5c_fisherf_distribution_quantile(df1, df2, p = 0.25)
-  q3 <- t5c_fisherf_distribution_quantile(df1, df2, p = 0.75)
+  q1 <- t5c_fisherf_distribution_quantile(m, n, p = 0.25)
+  q3 <- t5c_fisherf_distribution_quantile(m, n, p = 0.75)
   q3 - q1
 }
 
