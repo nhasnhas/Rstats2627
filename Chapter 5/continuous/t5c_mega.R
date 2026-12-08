@@ -30,6 +30,7 @@ t5c_distribution_function_from_density_function <- function(fx){
   # function for obtaining 
   # F(x_i) = 
   # P(X ≤ x_i) =
+  # P(X < x_i) =
   # integral from -infinite to x_i of f(x) dx
   # 
   ############# input ##################
@@ -55,7 +56,7 @@ t5c_distribution_function_from_density_function <- function(fx){
   # F(2) # 1
   #
   ############# notes ############
-  # use library deplyr for building the case when fx function
+  # use library dplyr for building the case when fx function
   #
   
   
@@ -212,7 +213,7 @@ t5c_complete_Fx_P_a_x_b_eq_c <- function(Fx, a = NULL, op1 = NULL, op2 = NULL, b
   # F (b) − F (a)
   #
   #
-  # P(X = a) = 0  (so < and <=, as well as > and >=, give the exact same result)
+  # P(X = a) = 0  (thats why < and <=, as well as > and >=, give the exact same result)
   #
   # P(X <= a) = P(X < a) = integral from -Inf to a of f(x) dx = F(a)
   #
@@ -842,7 +843,7 @@ t5c_get_uniform_distribution_density_function <- function(from_a, to_b){
   #
   # properties:
   # mean (mu) = (a + b) / 2
-  # sigma^2 = (b - a)^2 /1 2
+  # sigma^2 = (b - a)^2 / 12
   #
   ############# input ##################
   # todo
@@ -1098,8 +1099,22 @@ t5c_get_normal_distribution_density_function <- function(mu, sigma){
   #
   # properties:
   # mean (mu) = median (Me) = mode (Mo) = Expected value E(X) = mu
+  # determines where it is centered
+  # 
   # variance (sigma^2) = sigma^2
+  # 
   # standard deviation (sigma) = sigma
+  # determines its width
+  #
+  # it is symmetric with respect to the mean
+  # therefore its skewness coeff g_1 = 0
+  # its mesokurtic, kurtosis coeff g_2 = 0
+  # 
+  # it tends to 0 as x tends to +-Inf
+  # 
+  # P(mu -   sigma <= X <= mu +   sigma) = 0.68
+  # P(mu - 2*sigma <= X <= mu + 2*sigma) = 0.95
+  # P(mu - 3*sigma <= X <= mu + 3*sigma) = 0.99
   #
   ############# input ##################
   # mu: mean of the distribution (real number)
@@ -1160,6 +1175,7 @@ t5c_get_normal_distribution_distribution_function <- function(mu, sigma){
   # F(x) = P(X <= x) = Phi((x - mu) / sigma) for all x in (-Inf, Inf)
   #
   # properties:
+  # it has an S shape
   # mean (mu) = median (Me) = mode (Mo) = mu
   # variance (sigma^2) = sigma^2
   #
@@ -1369,10 +1385,17 @@ t5c_get_chi_distribution_density_function <- function(n){
   ############# description ############ 
   # function that generates a density function for a chi-square distribution X ~ chi^2(n)
   #
+  # it is the sum of n independent standard normal random variables
+  #
   # properties:
   # mean (mu) = n
   # variance (sigma^2) = 2 * n
   # mode (Mo) = max(n - 2, 0)
+  # 
+  # it does not take negative values
+  # if X ~ chi2(n) and Y ~ chi2(m) then X+Y ~ chi2(n+m)
+  # 
+  # as n increases, it aproaches a normal distribution
   #
   ############# input ##################
   # n: degrees of freedom, strictly positive number (n > 0)
@@ -1599,11 +1622,17 @@ t5c_get_studentst_distribution_density_function <- function(n){
   ############# description ############ 
   # function that generates a density function for a Student's t-distribution T ~ t(n)
   # 
+  # If Z ~ N(0,1) and X ~ chi2(n), both independent T distribution is defined as
+  # T(n) = Z / sqrt(X/n)
+  # 
   # properties:
   # mean (mu) = 0 for n > 1 (undefined otherwise)
   # median (Me) = mode (Mo) = 0 for all n > 0
   # variance (sigma^2) = n / (n - 2) for n > 2 (Inf for 1 < n <= 2, undefined for n <= 1)
-  #
+  # 
+  # also symetric with respect its mean mu
+  # slightly more platykurtic than standard normal distribution
+  # as n increases, it tends towards the standard normal distribution, almost identical for n>=30
   ############# input ##################
   # n: degrees of freedom, strictly positive number (n > 0)
   #
@@ -1846,10 +1875,23 @@ t5c_studentst_distribution_IQR <- function(n){
 
 t5c_get_fisherf_distribution_density_function <- function(m, n){
   ############# description ############ 
-  # function that generates a density function for a Fisher-Snedecor F-distribution X ~ F(d1, d2)
+  # function that generates a density function for a Fisher-Snedecor F-distribution X ~ F(m, n)
+  # 
+  # If X ~ chi2(m) and Y ~ chi2(n), both independent
+  # F = (X/m) / (Y/n)
+  # following a distribution with m and n degrees of freedom 
   #
   # properties:
-  # todo
+  # mean (mu) = n/(n-2)
+  # sigma^2 = 2n^2 * (m+n-2) / (m * (n - 2)^2 * (n-4)) if n>4
+  # 
+  # it is not defined for negative values
+  # 
+  # (by definition) F(m,n) = 1/F(n,m)
+  # 
+  # (using that last definition) if we call f(m,n)_p the value that satisfies
+  # P(F(m,n) <= f(m,n)_p) = p then it holds that
+  # f(m,n)_p = 1 / f(n,m)_(1-p)
   #
   ############# input ##################
   # m: numerator degrees of freedom (d1), strictly positive number (m > 0)
@@ -2119,8 +2161,9 @@ t5c_standardize_normal_value <- function(x, mu, sigma){
   #
   # usage:
   # given that z = (x - mu) / sigma
-  # 3. Use z to look up probabilities in the Standard Normal
-  #    table Phi(z) (use t5c_get_STANDARD_normal_distribution_distribution_function(), it is Phi(z) in reality)
+  # 
+  # use z to look up probabilities in the Standard Normal table Phi(z) 
+  # (use t5c_get_STANDARD_normal_distribution_distribution_function(), it is Phi(z) in reality)
   #
   # Inverse transformation (un-standarizing / finding x from z):
   # x = mu + z * sigma
