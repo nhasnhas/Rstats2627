@@ -740,8 +740,19 @@ t5c_distribution_function_quantile <- function(Fx, p, search_interval = c(NULL, 
   # returns the x value corresponding to the p-th quantile
   #
   ############# usage ##################
-  # todo
-  # 
+  #
+  # # Example with F(x) = 0.25 * x^2 on [0, 2]
+  # Fx <- function(x){
+  #   dplyr::case_when(
+  #     x < 0            ~ 0,
+  #     x >= 0 & x <= 2  ~ 0.25 * x^2,
+  #     x > 2            ~ 1
+  #   )
+  # }
+  #
+  # t5c_distribution_function_quantile(Fx, p = 0.5, search_interval = c(0, 2))  # ~1.414214 (sqrt(2))
+  # t5c_distribution_function_quantile(Fx, p = 0.25, search_interval = c(0, 2)) # 1
+  #
   ############# notes ##################
   # this is an R approximation using root finding, accurate if search_interval is the domain
   #
