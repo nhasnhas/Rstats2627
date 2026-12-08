@@ -599,3 +599,15 @@ t6_fit_normal <- function(x, obs, mean = NULL, sd = NULL, open_tails = TRUE, alp
 #      res$expected   # Expected counts (check that e_ij >= 5)
 #      res$statistic  # Chi-square test statistic
 #      res$p.value    # p-value (if <= alpha, reject H0 of independence)
+
+# --- CHI-SQUARE DECISION CHEAT SHEET ---
+# 1. Get observed statistic & p-value from test object:
+# chi_obs <- res$statistic
+# p_val   <- res$p.value
+
+# 2. Get critical value for significance level alpha (e.g., 0.05):
+# chi_crit <- qchisq(1 - alpha, df = res$parameter)
+
+# 3. Decision Rules (both always give the exact same result):
+#    - Critical Value method: If chi_obs > chi_crit -> Reject H0 | Otherwise -> Accept H0
+#    - p-value method:        If p_val <= alpha     -> Reject H0 | Otherwise -> Accept H0
