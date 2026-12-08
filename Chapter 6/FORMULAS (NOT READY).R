@@ -6,6 +6,15 @@
 
 # Sample Size: n = length(x)
 # Sample Mean (estimates mu): mean(x)
+
+# Frequency Table Mean:
+# t6_freq_table_mean: computes the sample mean from a frequency table (also
+# estimates Poisson parameter lambda_hat = X_bar):
+t6_freq_table_mean <- function(values, freqs) {
+  return(sum(values * freqs) / sum(freqs))
+}
+
+
 # Sample Quasi-Variance (estimates sigma^2): var(x)  <-- R's var(x) already divides by (n - 1)
 # Sample Quasi-Standard Deviation (S): sd(x)         <-- R's sd(x) already uses sqrt(var(x))
 # Sample Proportion (estimates p): p_hat = n_A / n
@@ -415,6 +424,32 @@ t6_test_diff_proportions <- function(p1_hat, p2_hat, n1, n2, alpha = 0.05, alter
 # -------------------------------------------------------------------------------------#
 # NON-PARAMETRIC CHI-SQUARE TESTS 
 # -------------------------------------------------------------------------------------#
+# --> AUTOMATIC TAIL-GROUPING HELPER FOR GOODNESS-OF-FIT:
+# t6_goodness_of_fit_group_classes: merges adjacent tail clase whose expected
+# frequency e_i = n * p_i is less than min_exp (default 5) before running a
+# Goodness of Fit test
+t6_goodness_of_fit_group_classes <- function(obs, probs, min_exp = 5) {
+  n <- sum(obs)
+  # Merge from the right tail inward while the last class has e_i < min_exp
+  while(length(obs) > 1 && (n * probs[length(probs)]) < min_exp) {
+    k <- length(obs)
+    obs[k - 1] <- obs[k - 1] + obs[k]
+    probs[k - 1] <- probs[k - 1] + probs[k]
+    obs <- obs[-k]
+    probs <- probs[-k]
+  }
+  
+  # Merge from the left tail inward if the first class has e_i < min_exp
+  while(length(obs) > 1 && (n * probs[1]) < min_exp) {
+    obs[2] <- obs[1] + obs[2]
+    probs[2] <- probs[1] + probs[2]
+    obs <- obs[-1]
+    probs <- probs[-1]
+  }
+  
+  return(list(obs = obs, probs = probs))
+}
+
 # 1. GOODNESS OF FIT (Pages 67-70):
 #    - Combine adjacent classes if expected frequency e_i = n * p_i < 5.
 #    - df = k - m - 1  (k = final classes, m = parameters estimated from sample: 0, 1 for Poisson, 2 for Normal)
