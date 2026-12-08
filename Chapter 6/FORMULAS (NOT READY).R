@@ -465,7 +465,7 @@ t6_test_goodness_of_fit <- function(obs, probs, m_estimated = 0, alpha = 0.05) {
 }
 
 # Helper: merges adjacent classes so all expected frequencies >= 5
-.merge_low_expected <- function(obs, probs) {
+t6_merge_low_expected <- function(obs, probs) {
   probs <- probs / sum(probs)  # <-- Rescales probs so they always sum to 1
   n <- sum(obs)
   exp_f <- n * probs
